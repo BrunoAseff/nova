@@ -197,7 +197,7 @@ Nada é mostrado antes de passar por tudo isto:
        - Corrigido junto: o "X" do painel e do sheet abria com o anel de foco aceso; o anel da atmosfera escolhida era cortado na última coluna.
      - **Painel, forma própria (30/11/2026, aprovado):** Nocturne em páginas de tinta (grupos em blocos mais fundos, abas na serifa); Étude em fichas com contorno e teclas físicas (abas, ícones, Light/Dark e o dock), a escolhida afundada com uma luz verde acesa, como a do Caps Lock; régua com marca a cada 5 minutos.
      - **Tela principal (30/11/2026):** dock na linguagem de cada uma (faixa de tinta e serifa; painel de teclas com luz); respiração com bolha translúcida nas duas (órbitas na Nocturne; contorno de ficha e contagem em mostrador na Étude); pomodoro da Nocturne como página (o tempo em cima, a tarefa e os botões num bloco de tinta); botões do pomodoro da Étude como teclas; relógio da Étude mais leve (380).
-     - **Em aberto:** a Nocturne ainda parece próxima demais da Haze na tela principal, e a Étude ainda não transmite o conceito de estudo fora do pomodoro.
+     - **Em aberto (resolvido em 30/11, na rodada da tela principal):** a Nocturne ainda parece próxima demais da Haze na tela principal, e a Étude ainda não transmite o conceito de estudo fora do pomodoro.
      - **Sessão da Étude, refeita:** o disco à esquerda e, à direita, os números, a legenda e os botões, na altura do disco (antes o botão ficava sozinho embaixo, com vazios à direita).
      - **Rótulo da fase:** ao trocar (Focus, Short break), o que saía virava `absolute` em relação ao cartão e voava para o lado. Agora o que sai e o que entra dividem uma célula da grade, e a largura dela anda até a do novo (medida com ResizeObserver, porque a fonte pode chegar depois); medido quadro a quadro, a linha centrada desliza sem salto. O "· paused" saiu do rótulo: o botão "Resume" já diz isso.
      - **Troca** (`lib/atmosphere.ts`): baixa as fontes da nova e faz um crossfade da tela inteira (View Transitions, 520ms, o mesmo do tema); o palco não remonta. Sem suporte ou com "reduzir movimento", troca direto. O `index.html` aplica a atmosfera salva antes da primeira pintura (antes forçava o nome antigo), e o `main.tsx` espera até 0,5s pelas fontes dela.
@@ -213,3 +213,14 @@ Nada é mostrado antes de passar por tudo isto:
        - O botão principal ocupa a largura da coluna.
        - As teclas de técnica da respiração têm a largura do nome e não vazam mais do painel.
      - **Slider:** o balão acompanha o arraste quando o dono só escuta o commit.
+   - **Rodada da tela principal (30/11), aprovada; fecha o item 3:**
+     - **Nocturne:**
+       - A data traz a lua de hoje no fim da linha, com a fase real (`lib/moonPhase.ts`, com teste contra luas novas e cheias conhecidas). É a mesma `Moon` do pomodoro, e sobre cena clara a parte acesa fica clara.
+       - A data é Garamond romana, um pouco maior: o itálico fino sumia sobre grama e céu.
+       - O autor e o tipo do lembrete ficaram em itálico ("— Swami Vivekananda").
+     - **Étude:**
+       - Uma régua do dia embaixo da data (`features/clock/DayRuler.tsx`), no desenho da régua do painel: marca por hora, número a cada seis e o agora em verde. O número some quando o agora passa por cima.
+       - A citação virou nota de rodapé, com a chamada ¹ e a fonte embaixo de um fio curto.
+       - O tipo do lembrete tem a luz verde das teclas.
+     - **Nas três atmosferas:** o tipo do lembrete saiu da caixa alta espaçada (estava no catálogo de slop).
+     - **Fica para o item 4:** em cenas muito claras, a citação e o autor perdem legibilidade. Remedir o contraste e corrigir o halo com os fundos definitivos.

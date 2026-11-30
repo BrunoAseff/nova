@@ -347,15 +347,42 @@
 }
 
 /* -------------------------------------------------------- Nocturne: detalhes */
-/* Rótulos em caixa-alta espaçada e pequena; a serifa grande precisa de ar em volta. */
-[data-atmosphere="nocturne"] .pomodoro-head,
+/* O que acompanha a serifa grande (a data, o autor, o tipo do lembrete) é itálico da
+   mesma serifa, em minúsculas, como a legenda de um livro. */
 [data-atmosphere="nocturne"] .clock-date,
-[data-atmosphere="nocturne"] .quote-author {
-  font-size: 0.75rem;
-  font-weight: 450;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+[data-atmosphere="nocturne"] .quote-author,
+[data-atmosphere="nocturne"] .reminder-type {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
 }
+/* A data é lida de longe: romana, não itálica, e um pouco maior (a Garamond é pequena no
+   corpo; o itálico fino some sobre grama e céu). */
+[data-atmosphere="nocturne"] .clock-date {
+  font-size: 1.2em;
+  font-style: normal;
+}
+[data-atmosphere="nocturne"] .quote-author {
+  font-size: 1.0625rem;
+}
+[data-atmosphere="nocturne"] .quote-author::before {
+  content: "— ";
+}
+[data-atmosphere="nocturne"] .reminder-type {
+  font-size: 1rem;
+}
+/* A lua de hoje, depois da data, do tamanho da letra. */
+.clock-moon {
+  display: inline-block;
+  margin-left: 0.55em;
+  vertical-align: -0.12em;
+}
+.clock-moon .moon {
+  display: block;
+  width: 0.95em;
+  height: 0.95em;
+}
+
 /* A serifa tem números mais altos que a caixa de 0,9 da Haze: as células do timer
    (overflow escondido, para o dígito deslizar) cortariam o topo. */
 [data-atmosphere="nocturne"] .glance {
@@ -392,4 +419,113 @@
 }
 .dial-mini .dial-face {
   opacity: 0.12;
+}
+
+/* -------------------------------------------------------- Étude: detalhes */
+/* O tipo do lembrete com a luz da tecla: o ponto verde antes da palavra. */
+[data-atmosphere="etude"] .reminder-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+[data-atmosphere="etude"] .reminder-type::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 9999px;
+  background: var(--accent);
+}
+/* A citação como nota de rodapé: a chamada no fim da frase e, embaixo, um fio curto e a
+   fonte com o mesmo número. */
+.quote-call {
+  margin-left: 0.1em;
+  font-size: 0.6em;
+  font-weight: 600;
+}
+[data-atmosphere="etude"] .quote-author {
+  display: inline-block;
+  margin-top: 0.875rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid color-mix(in oklab, currentColor 45%, transparent);
+  min-width: 3rem;
+}
+[data-atmosphere="etude"] .quote-author .quote-call {
+  margin: 0 0.3em 0 0;
+  font-size: 0.75em;
+}
+/* Régua do dia (features/clock/DayRuler.tsx). Na cena: a tinta e o halo da cena. */
+.day-ruler {
+  height: 1.9rem;
+  color: var(--scene-ink);
+}
+.day-ruler::before {
+  content: "";
+  position: absolute;
+  inset: 0.75rem 0 auto;
+  height: 1px;
+  background: color-mix(in oklab, currentColor 45%, transparent);
+}
+.day-ruler-past {
+  position: absolute;
+  top: calc(0.75rem - 0.5px);
+  left: 0;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.85;
+}
+.day-ruler-tick {
+  position: absolute;
+  top: calc(0.75rem - 4px);
+  width: 1px;
+  height: 4px;
+  margin-left: -0.5px;
+  background: currentColor;
+  opacity: 0.55;
+}
+.day-ruler-major {
+  top: calc(0.75rem - 7px);
+  height: 7px;
+  opacity: 0.85;
+}
+.day-ruler-label {
+  position: absolute;
+  top: 1.05rem;
+  translate: -50% 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--scene-ink-soft);
+  transition: opacity 300ms;
+  font-variant-numeric: tabular-nums;
+}
+.day-ruler-now {
+  position: absolute;
+  top: calc(0.75rem - 6px);
+  width: 3px;
+  height: 13px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--scene-ink) 60%, transparent);
+}
+/* Traços na cena (a régua, a lua da data) não pegam o halo do texto: ganham uma sombra
+   curta, que some quando a cena é clara e a tinta é escura. */
+.day-ruler,
+.clock-moon {
+  filter: drop-shadow(0 0 1.5px oklch(0% 0 0 / 0.4));
+}
+.on-scene[data-tone="light"] .day-ruler,
+.on-scene[data-tone="light"] .clock-moon {
+  filter: none;
+}
+/* Sobre cena clara a tinta é escura: a parte acesa da lua fica clara, como no pomodoro. */
+.on-scene[data-tone="light"] .clock-moon .moon-lit {
+  fill: oklch(99.5% 0.004 250);
+  opacity: 1;
+}
+.on-scene[data-tone="light"] .clock-moon .moon-dark {
+  opacity: 0.35;
+}
+.on-scene[data-tone="light"] .clock-moon .moon-rim {
+  opacity: 0.6;
 }

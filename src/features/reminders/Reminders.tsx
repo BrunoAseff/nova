@@ -143,7 +143,7 @@ export function Reminders({ align }: { align: "start" | "end" | "center" }) {
                 exit={{ opacity: 0, y: -6, filter: blurOf(1.5) }}
                 transition={{ duration: duration.calm, ease: ease.out }}
               >
-                <figcaption className="fade text-[0.75rem] font-medium tracking-[0.08em] text-scene-ink-soft uppercase">
+                <figcaption className="reminder-type fade text-[0.8125rem] font-medium text-scene-ink-soft">
                   {REMINDER_TYPE_LABEL[current.type]}
                 </figcaption>
                 <p

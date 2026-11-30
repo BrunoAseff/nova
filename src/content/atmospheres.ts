@@ -31,6 +31,12 @@ export interface Atmosphere {
   breath: BreathForm;
   /** Mostra a semana do ano ao lado da data (Étude: semanas de aula, prazos). */
   week?: boolean;
+  /** Mostra a lua de hoje ao lado da data (Nocturne). */
+  moon?: boolean;
+  /** Mostra a régua do dia embaixo da data (Étude). */
+  ruler?: boolean;
+  /** A citação como nota de rodapé, com chamada e fonte (Étude). */
+  footnote?: boolean;
   /** Registra as fontes próprias (a Figtree da interface já vem sempre). */
   fonts?: () => Promise<unknown>;
   /** Faces para baixar antes de trocar, para a transição não mostrar a fonte trocando. */
@@ -51,6 +57,7 @@ const nocturne: Atmosphere = {
   motion: "still",
   instrument: "moon",
   breath: "orbit",
+  moon: true,
   fonts: () =>
     Promise.all([
       import("@fontsource-variable/eb-garamond/wght.css"),
@@ -71,6 +78,8 @@ const etude: Atmosphere = {
   instrument: "session",
   breath: "orb",
   week: true,
+  ruler: true,
+  footnote: true,
   fonts: () => import("@fontsource-variable/schibsted-grotesk"),
   faces: ['480 1em "Schibsted Grotesk Variable"', '600 1em "Schibsted Grotesk Variable"'],
 };

@@ -29,7 +29,7 @@ Hoje a mesma informação é gravada em três lugares, à mão: `setState`, depo
 - Modelo de dados limpo e aninhado por widget, com espaços que não dependem de IDs fixos 1, 2 e 3.
 - Preservar o progresso local de quem já usa (migrar as chaves antigas do localStorage, se fizer sentido).
 
-## 3. Design: de "edgy/neon" para calmo de verdade · `em andamento`
+## 3. Design: de "edgy/neon" para calmo de verdade · `concluído`
 
 Fundamentos (propósito, contextos, princípios, camadas, temas): [03a-fundamentos-de-design.md](03a-fundamentos-de-design.md). Primeira rodada de direções (pausada): [03-design.md](03-design.md)
 
@@ -39,11 +39,14 @@ A proposta era clean, calma e tranquila. Na prática, a UI usa pretos muito escu
 - Repensar os componentes principais: pomodoro, relógio, sidebar e tabs.
 - Reduzir a quantidade de fontes (hoje são 5: inter, open, montserrat, delius, countdown).
 
+**Fechado em 30/11/2026:** três atmosferas (Haze, Nocturne e Étude), cada uma com tipografia, material, forma e movimento próprios, no claro e no escuro, no computador e no celular. O histórico das rodadas está em [03b-prototipo.md](03b-prototipo.md).
+
 ## 4. Imagens e ilustrações · `pendente`
 
 - Dos 35 backgrounds, 26 são gerados por IA (`AIgenerated: true`). Trocar por fotos e ilustrações reais, de artistas e com licença clara.
 - Rever as ilustrações SVG (features, 404, 500, temas) junto com o novo design.
 - Organizar créditos e atribuições.
+- Com os fundos definitivos, remedir o contraste do texto na cena e corrigir o halo (`.on-scene`), que em cenas muito claras deixa a citação e o autor ilegíveis.
 
 ## 5. Sons · `pendente`
 

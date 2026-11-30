@@ -1,8 +1,10 @@
 import { useRef } from "react";
+import { getAtmosphere } from "@/content/atmospheres";
 import { quoteOfTheDay } from "@/content/quotes";
 import { useSceneTone } from "@/lib/sceneTone";
 import { cn } from "@/lib/utils";
 import { sized } from "@/lib/widgetSize";
+import { usePreferencesStore } from "@/stores/preferences";
 
 const TEXT = {
   // `--fit` só existe no celular: lá a citação nunca passa da largura da coluna.
@@ -13,6 +15,7 @@ const TEXT = {
 /** L1 · Ambiente. Tamanho de leitura (lido quando se olha), não de display. */
 export function Quote({ align }: { align: "start" | "end" | "center" }) {
   const quote = quoteOfTheDay();
+  const footnote = getAtmosphere(usePreferencesStore((s) => s.atmosphere)).footnote;
   const ref = useRef<HTMLElement>(null);
   useSceneTone(ref);
   return (
@@ -27,8 +30,18 @@ export function Quote({ align }: { align: "start" | "end" | "center" }) {
     >
       <blockquote className="font-display leading-snug font-normal tracking-[-0.01em] text-balance">
         “{quote.text}”
+        {footnote && (
+          <sup className="quote-call" aria-hidden="true">
+            1
+          </sup>
+        )}
       </blockquote>
       <figcaption className="quote-author mt-3 text-[0.9375rem] font-medium text-scene-ink-soft">
+        {footnote && (
+          <sup className="quote-call" aria-hidden="true">
+            1
+          </sup>
+        )}
         {quote.author}
       </figcaption>
     </figure>
