@@ -17,6 +17,9 @@ interface ToggleProps {
  * numa janela do Chrome com GPU; o estilo calculado da página nunca voltava). Opacidade
  * não tem esse problema.
  *
+ * Forma e trilho desligado vêm de variáveis (`--toggle-radius`, `--toggle-off`): a Étude é
+ * retangular, e no claro algumas atmosferas precisam de um trilho mais visível.
+ *
  * Anima mesmo com "reduzir movimento": é um deslize curto, no lugar, que mostra o estado.
  */
 export function Toggle({ checked, onChange, label }: ToggleProps) {
@@ -27,20 +30,23 @@ export function Toggle({ checked, onChange, label }: ToggleProps) {
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className="relative flex h-6 w-10 shrink-0 items-center rounded-full bg-[var(--fill-active)] p-0.5"
+      className="relative flex h-6 w-10 shrink-0 items-center rounded-[var(--toggle-radius,9999px)] bg-[var(--toggle-off,var(--fill-active))] p-0.5"
     >
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-0 rounded-full bg-accent transition-opacity duration-200",
+          "absolute inset-0 rounded-[var(--toggle-radius,9999px)] bg-accent transition-opacity duration-200",
           checked ? "opacity-100" : "opacity-0",
         )}
       />
       <span
         aria-hidden="true"
         className={cn(
-          "relative block size-5 rounded-full bg-white shadow-[0_1px_3px_oklch(0%_0_0/0.25)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-          checked ? "translate-x-4" : "translate-x-0",
+          // A bolinha é branca na Haze; uma atmosfera pode trocar (ligada e desligada).
+          "relative block size-5 rounded-[var(--toggle-knob-radius,9999px)] shadow-[var(--knob-shadow,0_1px_3px_oklch(0%_0_0/0.25))] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          checked
+            ? "translate-x-4 bg-[var(--knob-on,white)]"
+            : "translate-x-0 bg-[var(--knob-off,white)]",
         )}
       />
     </button>

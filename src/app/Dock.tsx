@@ -47,7 +47,7 @@ export function Dock() {
         initial={false}
         animate={{ opacity: hidden ? 0 : 1 }}
         transition={calm}
-        className="glass flex items-center rounded-full p-1.5"
+        className="dock glass flex items-center rounded-ui-control p-1.5"
       >
         {compact ? <CompactControls /> : <FullControls />}
       </motion.div>
@@ -70,7 +70,7 @@ function FullControls() {
         label="Space"
         value={activeSpaceId}
         onChange={setActiveSpace}
-        className="bg-transparent shadow-none"
+        className="dock-tabs bg-transparent shadow-none"
         options={spaces.map((space) => {
           const Icon = SPACE_ICON[space.icon];
           return { value: space.id, label: space.name, icon: <Icon aria-hidden="true" /> };
@@ -192,7 +192,7 @@ function CompactControls() {
                   setSheet(null);
                 }}
                 className={cn(
-                  "flex h-12 items-center gap-3 rounded-xl px-3 text-left text-[0.9375rem]",
+                  "flex h-12 items-center gap-3 rounded-ui-field px-3 text-left text-[0.9375rem]",
                   active
                     ? "bg-accent-soft font-medium text-ink"
                     : "text-ink active:bg-[var(--fill-hover)]",

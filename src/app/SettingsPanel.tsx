@@ -11,6 +11,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { Tabs } from "@/components/ui/Tabs";
 import { Toggle } from "@/components/ui/Toggle";
 import { useRovingGroup } from "@/components/ui/useRovingGroup";
+import { getBackground } from "@/content/backgrounds";
 import { breathingTechniques } from "@/content/breathing";
 import { SPACE_ICON } from "@/content/icons";
 import { spaceIcons } from "@/content/space-icons";
@@ -21,6 +22,7 @@ import { useAttentionStore } from "@/stores/attention";
 import { usePreferencesStore } from "@/stores/preferences";
 import { useRemindersStore } from "@/stores/reminders";
 import { MAX_SPACE_NAME_LENGTH, MAX_SPACES, useActiveSpace, useSpacesStore } from "@/stores/spaces";
+import { AtmospherePicker } from "./AtmospherePicker";
 import { BackgroundPicker } from "./BackgroundPicker";
 
 type Tab = "space" | "spaces" | "look";
@@ -31,7 +33,7 @@ function Nested({ show, children }: { show: boolean; children: ReactNode }) {
     <AnimatePresence initial={false}>
       {show && (
         <Reveal>
-          <div className="flex flex-col pb-3">{children}</div>
+          <div className="nested flex flex-col pb-3">{children}</div>
         </Reveal>
       )}
     </AnimatePresence>
@@ -47,6 +49,7 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
   const [name, setName] = useState(space.name);
   const nameRef = useRef<HTMLInputElement>(null);
   const w = space.widgets;
+  const atmosphere = usePreferencesStore((s) => s.atmosphere);
   const rovingIcon = useRovingGroup(
     spaceIcons,
     space.icon,
@@ -69,7 +72,8 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
   return (
     <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-2">
-        <SectionTitle>Name</SectionTitle>
+        {/* Na Nocturne e na Étude o campo fala por si (sem rótulo em cima). */}
+        <SectionTitle className="name-title">Name</SectionTitle>
         <input
           ref={nameRef}
           value={name}
@@ -78,7 +82,7 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
           onBlur={commitName}
           onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
           aria-label="Space name"
-          className="-mx-3 h-11 rounded-xl bg-transparent px-3 text-xl font-medium text-ink transition-colors duration-200 outline-none hover:bg-[var(--fill-hover)] focus-visible:bg-[var(--fill-hover)] focus-visible:shadow-none"
+          className="space-name -mx-3 h-11 rounded-ui-field bg-transparent px-3 text-xl font-medium text-ink transition-colors duration-200 outline-none hover:bg-[var(--fill-hover)] focus-visible:bg-[var(--fill-hover)] focus-visible:shadow-none"
         />
         <div className="grid grid-cols-8 gap-1" role="radiogroup" aria-label="Space icon">
           {spaceIcons.map((icon) => {
@@ -95,7 +99,7 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
                 aria-label={icon}
                 onClick={() => setSpaceIcon(space.id, icon)}
                 className={cn(
-                  "grid aspect-square w-full max-w-10 place-items-center rounded-xl transition-[background-color,color,box-shadow] duration-200",
+                  "icon-option grid aspect-square w-full max-w-10 place-items-center rounded-ui-field transition-[background-color,color,box-shadow] duration-200",
                   selected
                     ? "bg-accent-soft text-accent"
                     : "text-ink-2 hover:bg-[var(--fill-hover)] hover:text-ink",
@@ -146,7 +150,7 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
               />
             </Row>
             <Nested show={w.pomodoro.visible}>
-              <div className="pt-1 pb-2">
+              <div className="panel-slider pt-1 pb-2">
                 <ElasticSlider
                   label="Focus length"
                   min={5}
@@ -155,6 +159,16 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
                   value={w.pomodoro.focusMin}
                   onValueCommit={(focusMin) => updateWidget(space.id, "pomodoro", { focusMin })}
                   format={(v) => `${Math.round(v)} min`}
+                  // Étude: a duração é uma régua, com meia hora, uma hora e uma hora e meia.
+                  marks={
+                    atmosphere === "etude"
+                      ? // Uma marca a cada 5 minutos; número só nas horas redondas.
+                        Array.from({ length: 18 }, (_, i) => (i + 1) * 5).map((value) => ({
+                          value,
+                          label: [5, 30, 60, 90].includes(value) ? String(value) : undefined,
+                        }))
+                      : undefined
+                  }
                 />
               </div>
               <Row control label="Start next phase automatically">
@@ -180,6 +194,7 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
                 label="Breathing technique"
                 size="sm"
                 full
+                className="choice-tabs"
                 value={w.breathing.technique}
                 onChange={(technique) => updateWidget(space.id, "breathing", { technique })}
                 options={breathingTechniques.map((t) => ({
@@ -239,15 +254,18 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
 function SpacesTab({ onCreated }: { onCreated: () => void }) {
   const spaces = useSpacesStore((s) => s.spaces);
   const activeSpaceId = useSpacesStore((s) => s.activeSpaceId);
+  const atmosphere = usePreferencesStore((s) => s.atmosphere);
   const { setActiveSpace, deleteSpace, createSpace, resetSpaces } = useSpacesStore.getState();
 
   return (
     <div className="flex flex-col gap-7">
       <div>
         <SectionTitle>Your spaces</SectionTitle>
-        {/* Sem divisórias: o espaço atual é a linha preenchida (e diz "Current"); a
-            lixeira fica sempre à vista, discreta, numa coluna própria no fim da linha. */}
-        <div className="mt-1 flex flex-col">
+        {/* Sem divisórias: o espaço atual é a linha preenchida; a lixeira fica sempre à
+            vista, discreta, numa coluna própria no fim da linha. A linha é a mesma nas
+            três atmosferas; muda o que abre a linha (o ícone na Haze, a foto do espaço
+            num círculo na Nocturne, num retângulo na Étude) e a marca do atual. */}
+        <div className="space-list mt-1 flex flex-col">
           <AnimatePresence initial={false}>
             {spaces.map((space) => {
               const Icon = SPACE_ICON[space.icon];
@@ -260,16 +278,33 @@ function SpacesTab({ onCreated }: { onCreated: () => void }) {
                       onClick={() => setActiveSpace(space.id)}
                       aria-current={active}
                       className={cn(
-                        "flex h-11 flex-1 items-center gap-3 rounded-xl px-3 text-left text-[0.9375rem] transition-colors duration-200",
+                        "flex h-11 flex-1 items-center gap-3 rounded-ui-field px-3 text-left text-[0.9375rem] transition-colors duration-200",
+                        atmosphere !== "haze" && "pl-2",
+                        atmosphere === "nocturne" && "font-display text-[1.0625rem]",
                         active
                           ? "bg-accent-soft font-medium text-ink"
                           : "text-ink hover:bg-[var(--fill-hover)]",
                       )}
                     >
-                      <Icon
-                        className={cn("size-[1.1rem]", active ? "text-accent" : "text-ink-3")}
-                        aria-hidden="true"
-                      />
+                      {atmosphere === "haze" ? (
+                        <Icon
+                          className={cn("size-[1.1rem]", active ? "text-accent" : "text-ink-3")}
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <img
+                          src={getBackground(space.backgroundId).thumb}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className={cn(
+                            "shrink-0 object-cover",
+                            atmosphere === "nocturne"
+                              ? "size-7 rounded-full"
+                              : "h-7 w-10 rounded-[0.3125rem]",
+                          )}
+                        />
+                      )}
                       <span className="flex-1 truncate">{space.name}</span>
                       <AnimatePresence initial={false}>
                         {active && (
@@ -278,9 +313,14 @@ function SpacesTab({ onCreated }: { onCreated: () => void }) {
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: 4 }}
                             transition={{ duration: duration.quick, ease: ease.out }}
-                            className="text-[0.75rem] font-medium text-accent"
+                            className={cn(
+                              "font-sans text-[0.75rem] font-medium text-accent",
+                              // Étude: uma etiqueta, como a de uma ficha.
+                              atmosphere === "etude" &&
+                                "rounded-[0.25rem] bg-accent px-1.5 py-0.5 text-accent-ink",
+                            )}
                           >
-                            Current
+                            {atmosphere === "etude" ? "Now" : "Current"}
                           </motion.span>
                         )}
                       </AnimatePresence>
@@ -321,19 +361,39 @@ function SpacesTab({ onCreated }: { onCreated: () => void }) {
             <Plus />
             New space
           </Button>
-          <span className="text-[0.8125rem] text-ink-3">
-            {spaces.length} of {MAX_SPACES}
-          </span>
+          {atmosphere === "etude" ? (
+            // A capacidade como medidor de vagas.
+            <span
+              className="flex items-center gap-[3px]"
+              role="img"
+              aria-label={`${spaces.length} of ${MAX_SPACES} spaces`}
+            >
+              {Array.from({ length: MAX_SPACES }, (_, i) => (
+                <span
+                  // biome-ignore lint/suspicious/noArrayIndexKey: vagas fixas
+                  key={i}
+                  className={cn(
+                    "h-3 w-1.5 rounded-[1.5px] transition-colors duration-300",
+                    i < spaces.length ? "bg-accent" : "bg-[var(--fill-active)]",
+                  )}
+                />
+              ))}
+              <span className="ml-2 text-[0.8125rem] text-ink-3 tabular-nums">
+                {spaces.length}/{MAX_SPACES}
+              </span>
+            </span>
+          ) : (
+            <span className="text-[0.8125rem] text-ink-3">
+              {spaces.length} of {MAX_SPACES}
+            </span>
+          )}
         </div>
       </div>
 
       <div>
-        <SectionTitle>Start over</SectionTitle>
         <List>
-          <Row
-            label="Restore default spaces"
-            hint="Home, Focus and Relax as they first came. Your other spaces are removed."
-          >
+          {/* Sem explicação: o botão pede confirmação ("Restore?") antes de apagar. */}
+          <Row label="Restore default spaces">
             <ConfirmButton
               size="sm"
               confirmLabel="Restore?"
@@ -356,27 +416,34 @@ function LookTab() {
   return (
     <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-2">
+        <SectionTitle>Atmosphere</SectionTitle>
+        <AtmospherePicker />
+      </div>
+      <div className="flex flex-col gap-2">
         <SectionTitle>Appearance</SectionTitle>
         <Tabs
           label="Appearance"
           full
           value={theme}
           onChange={setTheme}
+          className="choice-tabs"
           options={[
             { value: "light", label: "Light", icon: <Sun aria-hidden="true" /> },
             { value: "dark", label: "Dark", icon: <Moon aria-hidden="true" /> },
           ]}
         />
       </div>
-      <List>
-        <Row control label="Reduce transparency" hint="Solid surfaces instead of glass">
-          <Toggle
-            label="Reduce transparency"
-            checked={reduceTransparency}
-            onChange={setReduceTransparency}
-          />
-        </Row>
-      </List>
+      <div className="flex flex-col gap-2">
+        <List>
+          <Row control label="Reduce transparency" hint="Solid surfaces instead of glass">
+            <Toggle
+              label="Reduce transparency"
+              checked={reduceTransparency}
+              onChange={setReduceTransparency}
+            />
+          </Row>
+        </List>
+      </div>
     </div>
   );
 }
@@ -392,7 +459,7 @@ export function SettingsPanel() {
   const header = (
     <>
       <div className={cn("flex items-center justify-between px-6 pb-4", compact ? "pt-1" : "pt-5")}>
-        <Dialog.Title className="text-lg font-medium text-ink">Settings</Dialog.Title>
+        <Dialog.Title className="panel-title text-lg font-medium text-ink">Settings</Dialog.Title>
         <Dialog.Close asChild>
           <Button variant="ghost" icon size="sm" aria-label="Close settings">
             <X />
@@ -403,6 +470,7 @@ export function SettingsPanel() {
         <Tabs
           label="Settings section"
           full
+          className="panel-tabs"
           value={tab}
           onChange={(next) => {
             setTab(next);
@@ -476,11 +544,17 @@ export function SettingsPanel() {
               forceMount
               aria-describedby={undefined}
               onCloseAutoFocus={() => setFocusName(false)}
+              // O foco entra no próprio painel (o teclado começa dentro dele), não no "X":
+              // senão o botão de fechar abria sempre com o anel de foco aceso.
+              onOpenAutoFocus={(event) => {
+                event.preventDefault();
+                (event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
+              }}
             >
               <motion.div
                 data-keep-awake
                 tabIndex={-1}
-                className="glass glass-strong fixed top-3 right-3 bottom-3 z-40 flex w-[min(25rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[1.75rem] outline-none"
+                className="panel glass glass-strong fixed top-3 right-3 bottom-3 z-40 flex w-[min(25rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-ui-panel outline-none"
                 initial={{ opacity: 0, x: 32 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{

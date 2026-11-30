@@ -133,7 +133,7 @@ export function SoundPicker() {
                 play();
               }}
               className={cn(
-                "flex h-[4.5rem] flex-col items-center justify-center gap-1.5 rounded-2xl text-[0.8125rem] transition-[background-color,box-shadow,color] duration-200",
+                "flex h-[4.5rem] flex-col items-center justify-center gap-1.5 rounded-ui-field text-[0.8125rem] transition-[background-color,box-shadow,color] duration-200",
                 selected
                   ? "bg-accent-soft text-accent"
                   : "text-ink-2 hover:bg-[var(--fill-hover)] hover:text-ink",

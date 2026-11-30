@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../components/arc/foundation.css";
 @import "./atmospheres.css";
+@import "./atmosphere-components.css";
 
 /*
  * Esmaecer sem quebrar o vidro. No Chrome, um ancestral com opacidade < 1 vira "backdrop
@@ -56,6 +57,14 @@
 
   --font-sans: var(--font-ui);
   --font-glance: var(--font-glance);
+  --font-display: var(--font-display);
+
+  /* Forma: cada atmosfera define os cantos (ver atmospheres.css). O que é redondo por
+     natureza (bolinha do switch, orbe, pontos) continua `rounded-full`. */
+  --radius-ui-control: var(--shape-control);
+  --radius-ui-field: var(--shape-field);
+  --radius-ui-card: var(--shape-card);
+  --radius-ui-panel: var(--shape-panel);
 }
 
 @layer base {
@@ -113,7 +122,8 @@
 
   /* L2/L3/L4 · vidro. A intensidade muda por camada, o material é o mesmo. */
   .glass {
-    background: var(--glass-bg);
+    background: var(--glass-texture), var(--glass-bg);
+    background-color: var(--glass-bg);
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
     border: 1px solid var(--glass-border);
@@ -121,7 +131,18 @@
     color: var(--ink);
   }
   .glass-strong {
-    background: var(--glass-bg-strong);
+    background: var(--glass-texture), var(--glass-bg-strong);
+    background-color: var(--glass-bg-strong);
+  }
+  /* Instrumento (o pomodoro): por padrão o mesmo material, mas uma atmosfera pode tirar a
+     superfície e deixar só um fio (Nocturne · Lines). */
+  .glass-instrument {
+    background: var(--glass-texture), var(--instrument-bg, var(--glass-bg));
+    background-color: var(--instrument-bg, var(--glass-bg));
+    -webkit-backdrop-filter: var(--instrument-filter, var(--glass-filter));
+    backdrop-filter: var(--instrument-filter, var(--glass-filter));
+    border-color: var(--instrument-border, var(--glass-border));
+    box-shadow: var(--instrument-shadow, var(--glass-highlight), var(--glass-shadow));
   }
 
   .fade {
@@ -133,6 +154,7 @@
     font-family: var(--font-glance);
     font-weight: var(--glance-weight);
     letter-spacing: var(--glance-tracking);
+    font-variation-settings: var(--glance-variation, normal);
     font-variant-numeric: tabular-nums;
     line-height: 0.9;
   }
@@ -206,7 +228,7 @@
   cursor: none;
 }
 
-/* Pomodoro: dentro do vidro usa a tinta da interface; recolhido, a tinta e o halo da cena. */
+/* Pomodoro: sempre dentro do vidro, na tinta da interface (em repouso só o dock some). */
 .pomodoro {
   isolation: isolate;
 }
@@ -223,10 +245,6 @@
     color 600ms,
     background 600ms;
 }
-.pomodoro[data-collapsed="true"] .pomodoro-ink {
-  color: var(--scene-ink);
-  text-shadow: var(--scene-text-shadow);
-}
 .pomodoro[data-tone="mixed"] {
   --scene-text-shadow: var(--scene-text-shadow-mixed);
 }
@@ -234,33 +252,15 @@
   --scene-ink: var(--scene-ink-on-light);
   --scene-text-shadow: var(--scene-text-shadow-on-light);
 }
-.pomodoro[data-collapsed="true"] .pomodoro-track {
-  color: var(--scene-ink);
-  background: color-mix(in oklab, var(--scene-ink) 25%, transparent);
-}
 
 /* Orbe da respiração: uma bolha de vidro mais leve que os cards, com brilho no topo.
    É grande, então precisa ser mais transparente para não virar um disco chapado. */
 .breath-orb {
-  background:
-    radial-gradient(circle at 50% 28%, oklch(100% 0 0 / 0.45), transparent 62%),
-    radial-gradient(circle at 50% 100%, var(--accent-soft), transparent 70%),
-    oklch(98% 0.005 280 / 0.34);
-  -webkit-backdrop-filter: blur(24px) saturate(1.3);
-  backdrop-filter: blur(24px) saturate(1.3);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    var(--glass-highlight),
-    0 30px 80px -20px oklch(22% 0.03 280 / 0.3);
-}
-:root[data-theme="dark"] .breath-orb {
-  background:
-    radial-gradient(circle at 50% 28%, oklch(100% 0 0 / 0.12), transparent 62%),
-    radial-gradient(circle at 50% 100%, var(--accent-soft), transparent 70%),
-    oklch(28% 0.015 280 / 0.32);
-  box-shadow:
-    var(--glass-highlight),
-    0 30px 80px -20px oklch(5% 0.02 280 / 0.5);
+  background: var(--orb-bg);
+  -webkit-backdrop-filter: var(--orb-filter);
+  backdrop-filter: var(--orb-filter);
+  border: 1px solid var(--orb-border);
+  box-shadow: var(--orb-shadow);
 }
 
 /* O painel recebe o foco ao abrir (para o teclado começar dentro dele), mas não ganha anel. */
@@ -271,4 +271,125 @@
 /* Celular: a troca de tamanho (S/M/L) anima o `--k`, e o layout acompanha. */
 .compact-item {
   transition: --k 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Troca de tema e de atmosfera: um crossfade da tela inteira, lento o bastante para não
+   ser um corte, curto o bastante para não parecer travado. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --------------------------------------------------- pomodoro: sessão (Étude) */
+.pomodoro {
+  --meta-ink: var(--ink-3);
+}
+.pomodoro .pomodoro-phase {
+  color: var(--accent);
+}
+.pomodoro .pomodoro-caption {
+  color: var(--ink-3);
+}
+.pomodoro-title::placeholder {
+  color: var(--ink-3);
+}
+
+/* Disco de tempo (features/pomodoro/Dial.tsx). Usa a cor do texto em volta: a tinta do
+   cartão. */
+.dial-face {
+  fill: currentColor;
+  opacity: 0.07;
+}
+.dial-wedge {
+  fill: none;
+  stroke: var(--accent);
+  opacity: 0.3;
+}
+:root[data-theme="light"] .dial-wedge {
+  opacity: 0.24;
+}
+.dial-tick {
+  stroke: currentColor;
+  stroke-width: 1.3;
+  opacity: 0.35;
+}
+.dial-tick-major {
+  stroke-width: 2.2;
+  opacity: 0.7;
+}
+.dial-label {
+  fill: currentColor;
+  font: 500 15px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  /* No tamanho P o disco é pequeno demais para números: ficam só as marcas. */
+  opacity: calc(0.62 * clamp(0, var(--k, 1) * 2 - 0.6, 1));
+}
+.dial-hand {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+  transition: transform 1s linear;
+}
+.dial-hand line {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.dial-hub {
+  fill: var(--accent);
+}
+.dial-wedge,
+.dial-hand line,
+.dial-hub {
+  transition-property: stroke-dasharray, stroke, fill;
+  transition-duration: 1s, 600ms, 600ms;
+  transition-timing-function: linear, ease, ease;
+}
+
+/* -------------------------------------------------------- Nocturne: detalhes */
+/* Rótulos em caixa-alta espaçada e pequena; a serifa grande precisa de ar em volta. */
+[data-atmosphere="nocturne"] .pomodoro-head,
+[data-atmosphere="nocturne"] .clock-date,
+[data-atmosphere="nocturne"] .quote-author {
+  font-size: 0.75rem;
+  font-weight: 450;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+/* A serifa tem números mais altos que a caixa de 0,9 da Haze: as células do timer
+   (overflow escondido, para o dígito deslizar) cortariam o topo. */
+[data-atmosphere="nocturne"] .glance {
+  line-height: 1.06;
+}
+[data-atmosphere="nocturne"] .pomodoro-digits {
+  margin-top: 0.875rem;
+  margin-bottom: 1.125rem;
+}
+[data-atmosphere="nocturne"] .pomodoro-track {
+  height: 1.5px;
+}
+[data-atmosphere="nocturne"] .pomodoro-task {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+}
+
+/* Étude: os dois-pontos tabulares da Schibsted abrem um vão; aqui ficam numa célula estreita. */
+[data-atmosphere="etude"] .clock-colon {
+  display: inline-block;
+  width: 0.32em;
+  text-align: center;
+  font-variant-numeric: proportional-nums;
+}
+/* No timer a célula já é estreita; o dois-pontos tabular (largo) transbordava para a direita. */
+[data-atmosphere="etude"] .digits-colon {
+  font-variant-numeric: proportional-nums;
+}
+
+/* Disco em miniatura (prévia do seletor): só a fatia e o ponteiro. */
+.dial-mini .dial-tick,
+.dial-mini .dial-label {
+  display: none;
+}
+.dial-mini .dial-face {
+  opacity: 0.12;
 }

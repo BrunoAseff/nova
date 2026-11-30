@@ -51,12 +51,17 @@ export function Sheet({
               forceMount
               aria-describedby={undefined}
               onCloseAutoFocus={onCloseAutoFocus}
+              // O foco entra no próprio sheet, não no primeiro botão (o "X" abria com o anel aceso).
+              onOpenAutoFocus={(event) => {
+                event.preventDefault();
+                (event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
+              }}
             >
               <motion.div
                 data-keep-awake
                 tabIndex={-1}
                 className={cn(
-                  "glass glass-strong fixed inset-x-0 bottom-0 z-40 flex max-h-[88dvh] flex-col rounded-t-[1.75rem] pb-[env(safe-area-inset-bottom)] outline-none",
+                  "panel glass glass-strong fixed inset-x-0 bottom-0 z-40 flex max-h-[88dvh] flex-col rounded-t-ui-panel pb-[env(safe-area-inset-bottom)] outline-none",
                   className,
                 )}
                 initial={{ y: "100%" }}

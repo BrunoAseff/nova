@@ -88,7 +88,7 @@ function Item({
       <button
         type="button"
         aria-label={`Move ${label}`}
-        className="grid size-10 shrink-0 cursor-grab touch-none place-items-center rounded-xl text-ink-3 active:cursor-grabbing"
+        className="grid size-10 shrink-0 cursor-grab touch-none place-items-center rounded-ui-field text-ink-3 active:cursor-grabbing"
         onPointerDown={(event) => drag.start(event)}
       >
         <GripVertical className="size-[1.1rem]" aria-hidden="true" />

@@ -8,9 +8,8 @@ import { type Background, backgrounds } from "@/content/backgrounds";
 import { glide } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-const COLUMNS = 3;
-/** Fechada, a grade mostra duas linhas; o resto abre embaixo, rolando com o painel. */
-const COLLAPSED = COLUMNS * 2;
+/** Fechada, a grade mostra seis; o resto abre embaixo, rolando com o painel. */
+const COLLAPSED = 6;
 
 /**
  * Grade de miniaturas em 3 colunas, rolando junto com o painel. Começa sempre fechada,
@@ -26,6 +25,7 @@ export function BackgroundPicker({
   value: string;
   onChange: (id: string) => void;
 }) {
+  const COLUMNS = 3;
   const [expanded, setExpanded] = useState(false);
   const selected = backgrounds.find((b) => b.id === value);
   const first = backgrounds.slice(0, COLLAPSED);
@@ -55,23 +55,28 @@ export function BackgroundPicker({
         aria-label={background.name}
         title={background.name}
         onClick={() => onChange(background.id)}
-        className="group relative aspect-[8/5] w-full rounded-xl"
+        className="group relative aspect-[8/5] w-full rounded-ui-field"
       >
-        <img
-          src={background.thumb}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className={cn(
-            "size-full rounded-xl object-cover shadow-[inset_0_0_0_1px_var(--hairline)] transition-[transform,filter] duration-300 ease-out group-hover:brightness-105",
-            selected ? "scale-[0.9]" : "group-hover:scale-[1.03]",
-          )}
-        />
+        {/* A miniatura no tom da atmosfera (na Nocturne e na Étude a cena é monocromática;
+            uma miniatura colorida viraria a coisa mais forte da tela). */}
+        <span className="block size-full [filter:var(--thumb-filter,none)]">
+          <img
+            src={background.thumb}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className={cn(
+              "size-full object-cover shadow-[inset_0_0_0_1px_var(--hairline)] transition-[transform,filter,opacity] duration-300 ease-out group-hover:brightness-105",
+              "rounded-ui-field",
+              selected ? "scale-[0.9]" : "group-hover:scale-[1.03]",
+            )}
+          />
+        </span>
         {selected && (
           <motion.span
             layoutId="background-ring"
             transition={glide}
-            className="pointer-events-none absolute inset-0 rounded-[0.85rem] shadow-[inset_0_0_0_2px_var(--accent)]"
+            className="pointer-events-none absolute inset-0 rounded-[calc(var(--shape-field)+2px)] shadow-[inset_0_0_0_2px_var(--accent)]"
           />
         )}
       </button>
@@ -87,7 +92,7 @@ export function BackgroundPicker({
             type="button"
             aria-expanded={expanded}
             onClick={() => setExpanded((e) => !e)}
-            className="-mr-1 inline-flex items-center gap-1 rounded-md px-1 text-[0.8125rem] font-medium text-ink-2 transition-colors duration-150 hover:text-ink"
+            className="section-link -mr-1 inline-flex items-center gap-1 rounded-md px-1 text-[0.8125rem] font-medium text-ink-2 transition-colors duration-150 hover:text-ink"
           >
             {expanded ? "Show less" : `Show all ${backgrounds.length}`}
             <ChevronDown

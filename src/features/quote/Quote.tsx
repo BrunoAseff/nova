@@ -20,15 +20,15 @@ export function Quote({ align }: { align: "start" | "end" | "center" }) {
       ref={ref}
       style={TEXT}
       className={cn(
-        "on-scene fade",
+        "quote on-scene fade",
         align === "end" && "text-right",
         align === "center" && "text-center",
       )}
     >
-      <blockquote className="leading-snug font-normal tracking-[-0.01em] text-balance">
+      <blockquote className="font-display leading-snug font-normal tracking-[-0.01em] text-balance">
         “{quote.text}”
       </blockquote>
-      <figcaption className="mt-3 text-[0.9375rem] font-medium text-scene-ink-soft">
+      <figcaption className="quote-author mt-3 text-[0.9375rem] font-medium text-scene-ink-soft">
         {quote.author}
       </figcaption>
     </figure>

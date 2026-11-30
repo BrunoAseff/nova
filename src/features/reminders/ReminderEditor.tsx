@@ -71,7 +71,7 @@ export function ReminderEditor({
     <div data-keep-awake className="flex flex-col">
       {heading && (
         <div className="flex items-baseline justify-between px-1 pt-1 pb-2">
-          <h2 className="text-[0.9375rem] font-medium text-ink">Reminders</h2>
+          <h2 className="popover-title text-[0.9375rem] font-medium text-ink">Reminders</h2>
           <span className="text-[0.8125rem] text-ink-3">One at a time, on the screen</span>
         </div>
       )}
@@ -161,7 +161,7 @@ function ReminderRow({
               onActivate(false);
             }
           }}
-          className="field-sizing-content min-h-9 resize-none rounded-lg bg-transparent px-2 py-1.5 text-[0.9375rem] leading-snug text-ink transition-colors duration-200 outline-none placeholder:text-ink-3 hover:bg-[var(--fill-hover)] focus-visible:bg-[var(--fill-hover)] focus-visible:shadow-none"
+          className="field-sizing-content min-h-9 resize-none rounded-ui-field bg-transparent px-2 py-1.5 text-[0.9375rem] leading-snug text-ink transition-colors duration-200 outline-none placeholder:text-ink-3 hover:bg-[var(--fill-hover)] focus-visible:bg-[var(--fill-hover)] focus-visible:shadow-none"
         />
 
         {/* O tipo (texto) e as opções de tipo trocam abrindo e fechando a altura ao mesmo
@@ -193,7 +193,7 @@ function ReminderRow({
                       aria-checked={selected}
                       onClick={() => setType(type)}
                       className={cn(
-                        "h-7 rounded-full px-2.5 text-[0.75rem] font-medium transition-colors duration-200",
+                        "h-7 rounded-ui-control px-2.5 text-[0.75rem] font-medium transition-colors duration-200",
                         selected
                           ? "bg-accent-soft text-accent"
                           : "text-ink-3 hover:bg-[var(--fill-hover)] hover:text-ink",

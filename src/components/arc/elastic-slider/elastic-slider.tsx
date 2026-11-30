@@ -87,6 +87,8 @@ export function ElasticSlider({ label, value, defaultValue, onValueChange, onVal
   const [dragging, setDragging] = useState(false);
   const [keyed, setKeyed] = useState(false);
   const [linger, setLinger] = useState(false);
+  // During a drag the value lives here, so a controlled slider whose owner only listens to commits still shows where the thumb is.
+  const [live, setLive] = useState<number | null>(null);
 
   // The thumb is a committed position plus a catch-up offset, so it can glide into a detent or to a pressed spot while the pointer
   // keeps moving the position 1:1. `over` is the rubber-band stretch in pixels, signed by side.
@@ -115,11 +117,13 @@ export function ElasticSlider({ label, value, defaultValue, onValueChange, onVal
     if (latest.current === next) return;
     latest.current = next;
     if (value === undefined) setInternal(next);
+    if (drag.current) setLive(next);
     onValueChange?.(next);
   };
 
   // Values from outside a drag (keys, props) spring the thumb to their place from wherever it is on screen.
   useLayoutEffect(() => {
+    if (drag.current) return;
     latest.current = current;
     const target = pct(current);
     if (drag.current || goal.current === target) return;
@@ -222,6 +226,7 @@ export function ElasticSlider({ label, value, defaultValue, onValueChange, onVal
       animate(press, 0, spring.snappy);
     }
     emit(next);
+    setLive(null);
     setDragging(false);
     setLinger(true);
     lingerTimer.current = window.setTimeout(() => setLinger(false), 700);
@@ -252,7 +257,8 @@ export function ElasticSlider({ label, value, defaultValue, onValueChange, onVal
     onValueCommit?.(next);
   }
 
-  const text = formatValue(current);
+  const shownValue = live ?? current;
+  const text = formatValue(shownValue);
   const labelled = markList.filter(mark => mark.label);
   const bubble = dragging || keyed || linger;
 
@@ -268,7 +274,7 @@ export function ElasticSlider({ label, value, defaultValue, onValueChange, onVal
           <motion.div className={styles.track} style={{ scaleX, scaleY, originX }}>
             <motion.div className={styles.fill} style={{ clipPath }} />
           </motion.div>
-          {markList.filter(mark => mark.value > min && mark.value < max).map(mark => <span key={mark.value} ref={node => { if (node) tickRefs.current.set(mark.value, node); else tickRefs.current.delete(mark.value); }} className={styles.tick} data-on={mark.value <= current || undefined} style={{ left: `${pct(mark.value)}%` }} />)}
+          {markList.filter(mark => mark.value > min && mark.value < max).map(mark => <span key={mark.value} ref={node => { if (node) tickRefs.current.set(mark.value, node); else tickRefs.current.delete(mark.value); }} className={styles.tick} data-on={mark.value <= shownValue || undefined} style={{ left: `${pct(mark.value)}%` }} />)}
         </div>
         <div className={styles.thumbs}>
           <motion.div className={styles.layer} style={{ x: bubbleX }}>
@@ -278,7 +284,7 @@ export function ElasticSlider({ label, value, defaultValue, onValueChange, onVal
           </motion.div>
           <motion.div className={styles.layer} style={{ x: thumbX }}>
             <motion.div className={styles.shift} style={{ x: over }}>
-              <motion.div ref={thumbRef} role="slider" data-thumb="" className={styles.thumb} tabIndex={disabled ? -1 : 0} aria-labelledby={labelId} aria-valuemin={min} aria-valuemax={max} aria-valuenow={current} aria-valuetext={text} aria-orientation="horizontal" aria-disabled={disabled || undefined}
+              <motion.div ref={thumbRef} role="slider" data-thumb="" className={styles.thumb} tabIndex={disabled ? -1 : 0} aria-labelledby={labelId} aria-valuemin={min} aria-valuemax={max} aria-valuenow={shownValue} aria-valuetext={text} aria-orientation="horizontal" aria-disabled={disabled || undefined}
                 initial={false} animate={{ scale: dragging ? 1.28 : 1 }} transition={reduced ? { duration: 0 } : spring.snappy} onKeyDown={onKeyDown} onBlur={() => setKeyed(false)} />
             </motion.div>
           </motion.div>
@@ -286,7 +292,7 @@ export function ElasticSlider({ label, value, defaultValue, onValueChange, onVal
       </div>
       {endIcon && <motion.span className={styles.end} style={{ x: endShift }} aria-hidden="true">{endIcon}</motion.span>}
       {labelled.length > 0 && <div className={styles.marks} aria-hidden="true">
-        {labelled.map(mark => <span key={mark.value} className={styles.markLabel} data-on={mark.value === current || undefined} data-edge={mark.value === min ? "start" : mark.value === max ? "end" : undefined} style={{ left: `${pct(mark.value)}%` }}
+        {labelled.map(mark => <span key={mark.value} className={styles.markLabel} data-on={mark.value === shownValue || undefined} data-edge={mark.value === min ? "start" : mark.value === max ? "end" : undefined} style={{ left: `${pct(mark.value)}%` }}
           onClick={() => { if (disabled || mark.value === latest.current) return; emit(mark.value); pulse(mark.value, false); onValueCommit?.(mark.value); }}>{mark.label}</span>)}
       </div>}
     </div>

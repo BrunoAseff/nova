@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { CSSProperties } from "react";
-import { ease } from "@/lib/motion";
+import { blurOf, ease } from "@/lib/motion";
 
 /**
  * Números que trocam com calma: o dígito novo sobe e assenta enquanto o antigo
@@ -23,7 +23,11 @@ export function Digits({
         <span
           // biome-ignore lint/suspicious/noArrayIndexKey: cada posição é uma célula fixa
           key={index}
-          className="inline-grid overflow-hidden"
+          className={
+            char === ":"
+              ? "digits-colon inline-grid overflow-hidden"
+              : "inline-grid overflow-hidden"
+          }
           aria-hidden="true"
           style={char === ":" ? { width: "0.32em", justifyItems: "center" } : undefined}
         >
@@ -31,9 +35,9 @@ export function Digits({
             <motion.span
               key={char}
               className="[grid-area:1/1]"
-              initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.32em", filter: "blur(6px)" }}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: "0.32em", filter: blurOf(1.5) }}
               animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, y: "-0.32em", filter: "blur(6px)" }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, y: "-0.32em", filter: blurOf(1.5) }}
               transition={{ duration: 0.5, ease: ease.out }}
             >
               {char}

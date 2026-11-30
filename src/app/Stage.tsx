@@ -42,6 +42,8 @@ export function Stage() {
   return (
     <AnimatePresence initial={false}>
       <motion.div
+        // A troca de atmosfera não remonta o palco: é um crossfade da tela inteira
+        // (lib/atmosphere.ts), sem os widgets saírem e entrarem de novo.
         key={space.id}
         // No celular, as margens ficam dentro da coluna (que rola até a borda da tela).
         className={cn(
@@ -256,7 +258,7 @@ function Area({ space }: { space: Space }) {
           <motion.div
             key="ghost"
             aria-hidden="true"
-            className="stage-ghost pointer-events-none absolute rounded-[1.5rem]"
+            className="stage-ghost pointer-events-none absolute rounded-ui-card"
             initial={{ opacity: 0, ...ghost.rect }}
             animate={{ opacity: 1, ...ghost.rect }}
             exit={{ opacity: 0 }}

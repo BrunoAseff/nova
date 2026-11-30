@@ -181,7 +181,7 @@ export function ArrangeHandle({
         onPointerUp={finish}
         onPointerCancel={finish}
         onKeyDown={onKeyDown}
-        className="arrange-handle fade absolute inset-0 cursor-grab touch-none rounded-[1.5rem] data-[dragging=true]:cursor-grabbing"
+        className="arrange-handle fade absolute inset-0 cursor-grab touch-none rounded-ui-card data-[dragging=true]:cursor-grabbing"
       />
       <div
         className={cn(
@@ -201,7 +201,7 @@ export function ArrangeHandle({
       >
         <div
           className={cn(
-            "glass fade flex items-center gap-2 rounded-full py-1 pr-1 pl-3 [transition:--self-fade_200ms]",
+            "glass fade flex items-center gap-2 rounded-ui-control py-1 pr-1 pl-3 [transition:--self-fade_200ms]",
             dragging
               ? "[--self-fade:0]"
               : // Foco de teclado, não de clique: clicar num tamanho deixava o foco ali e os

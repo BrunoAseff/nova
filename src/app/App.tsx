@@ -1,5 +1,7 @@
 import { useEffect } from "react";
+import { getAtmosphere, loadAtmosphereFonts } from "@/content/atmospheres";
 import { usePomodoroScheduler } from "@/features/pomodoro/hooks";
+import { setMotionCharacter } from "@/lib/motion";
 import { applyTheme } from "@/lib/theme";
 import { useAttentionStore } from "@/stores/attention";
 import { usePreferencesStore } from "@/stores/preferences";
@@ -20,6 +22,16 @@ export function App() {
   const atmosphere = usePreferencesStore((s) => s.atmosphere);
   const reduceTransparency = usePreferencesStore((s) => s.reduceTransparency);
   const attention = useAttentionStore((s) => s.attention);
+
+  // O caráter do movimento vem da atmosfera; definido antes de os filhos renderizarem,
+  // para as animações desta renderização já saírem com ele.
+  setMotionCharacter(getAtmosphere(atmosphere).motion);
+
+  // Normalmente as fontes já vieram antes da troca (lib/atmosphere.ts); isto cobre a troca
+  // feita em outra aba.
+  useEffect(() => {
+    void loadAtmosphereFonts(getAtmosphere(atmosphere));
+  }, [atmosphere]);
 
   usePomodoroScheduler();
   useAttention();

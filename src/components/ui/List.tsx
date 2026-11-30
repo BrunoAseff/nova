@@ -57,6 +57,10 @@ export function Row({
   );
 }
 
-export function SectionTitle({ children }: { children: ReactNode }) {
-  return <h3 className="mb-1 text-[0.8125rem] font-medium text-ink-3">{children}</h3>;
+export function SectionTitle({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <h3 className={cn("section-title mb-1 text-[0.8125rem] font-medium text-ink-3", className)}>
+      {children}
+    </h3>
+  );
 }

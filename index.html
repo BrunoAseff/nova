@@ -22,7 +22,10 @@
         }
         const root = document.documentElement;
         root.dataset.theme = theme;
-        root.dataset.atmosphere = "nevoa";
+        const atmosphere = prefs?.atmosphere;
+        root.dataset.atmosphere = ["haze", "nocturne", "etude"].includes(atmosphere)
+          ? atmosphere
+          : "haze";
       })();
     </script>
   </head>

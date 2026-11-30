@@ -1,14 +1,20 @@
 /*
- * Tokens do Nova. Hoje existe uma atmosfera (Névoa), em claro e escuro.
- * O sistema de atmosferas continua (data-atmosphere), mas novas atmosferas só entram
- * depois que a base estiver no nível certo (ver ai-context/03b-protótipo.md).
+ * Tokens do Nova, por atmosfera (Haze, Nocturne, Étude), cada uma em claro e escuro.
+ * A Haze é a base (`:root`): toda atmosfera parte dela e sobrescreve só o que muda.
+ *
+ * Os seletores também valem fora do <html> (`[data-atmosphere]` num elemento qualquer):
+ * as prévias do seletor de atmosfera usam os tokens de verdade de cada uma. Por isso a
+ * Haze declara tudo que as outras declaram (senão a prévia dela herdaria da atmosfera
+ * ativa), e cada escuro redefine todas as cores do escuro da Haze.
  *
  * Os componentes leem só estes tokens semânticos. As variáveis do Arc (--foreground,
  * --surface-raised...) são derivadas daqui no fim do arquivo, para os poucos
  * componentes do Arc que usamos (popover, tooltip, slider) falarem a mesma língua.
  */
 
-:root[data-atmosphere="nevoa"] {
+/* ------------------------------------------------------------- Haze (base) */
+:root,
+[data-atmosphere="haze"] {
   /* Tinta: três níveis, nunca opacidade em texto. */
   --ink: oklch(23% 0.018 278);
   --ink-2: oklch(41% 0.018 278);
@@ -38,6 +44,15 @@
   --glass-shadow:
     0 24px 64px -12px oklch(22% 0.03 280 / 0.28), 0 2px 6px oklch(22% 0.03 280 / 0.06);
 
+  /* Orbe da respiração: uma bolha de vidro mais leve que os cards, com brilho no topo. */
+  --orb-bg:
+    radial-gradient(circle at 50% 28%, oklch(100% 0 0 / 0.45), transparent 62%),
+    radial-gradient(circle at 50% 100%, var(--accent-soft), transparent 70%),
+    oklch(98% 0.005 280 / 0.34);
+  --orb-filter: blur(24px) saturate(1.3);
+  --orb-border: var(--glass-border);
+  --orb-shadow: var(--glass-highlight), 0 30px 80px -20px oklch(22% 0.03 280 / 0.3);
+
   /* Cena (L0/L1). */
   --scene-filter: none;
   --scene-scrim: linear-gradient(to top, oklch(20% 0.03 280 / 0.3), transparent 30%);
@@ -56,12 +71,35 @@
   --focus-ring: 0 0 0 2px oklch(99% 0 0), 0 0 0 4px var(--accent);
 
   --font-ui: "Figtree Variable", system-ui, sans-serif;
+  /* Relógio, timer, contagem: lidos de relance. */
   --font-glance: "Figtree Variable", system-ui, sans-serif;
+  /* Frases lidas: citação e lembretes. */
+  --font-display: "Figtree Variable", system-ui, sans-serif;
+
+  /* Forma: botões e abas, linhas e campos, instrumentos, painéis. */
+  --shape-control: 9999px;
+  --shape-field: 0.75rem;
+  --shape-card: 2rem;
+  --shape-panel: 1.75rem;
+  /* Popover e tooltip (componentes do Arc). */
+  --shape-popover: 1.5rem;
+  --shape-tooltip: 0.875rem;
+
+  /* Textura da superfície (o grão do papel, a grade); a Haze não tem. */
+  --glass-texture: none;
   --glance-weight: 260;
   --glance-tracking: -0.045em;
+
+  /* Botão principal: por padrão o acento; a Nocturne escura troca por tinta. */
+  --primary-bg: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-ink: var(--accent-ink);
+  /* Superfície sem transparência (opção "Reduce transparency"). */
+  --solid-bg: oklch(97% 0.005 280);
 }
 
-:root[data-atmosphere="nevoa"][data-theme="dark"] {
+:root[data-theme="dark"],
+[data-atmosphere="haze"][data-theme="dark"] {
   --ink: oklch(96% 0.006 280);
   --ink-2: oklch(80% 0.01 280);
   --ink-3: oklch(68% 0.012 280);
@@ -86,14 +124,239 @@
   --glass-highlight: inset 0 1px 0 oklch(100% 0 0 / 0.07);
   --glass-shadow: 0 24px 64px -12px oklch(6% 0.02 280 / 0.6), 0 2px 6px oklch(6% 0.02 280 / 0.2);
 
+  --orb-bg:
+    radial-gradient(circle at 50% 28%, oklch(100% 0 0 / 0.12), transparent 62%),
+    radial-gradient(circle at 50% 100%, var(--accent-soft), transparent 70%),
+    oklch(28% 0.015 280 / 0.32);
+  --orb-shadow: var(--glass-highlight), 0 30px 80px -20px oklch(5% 0.02 280 / 0.5);
+
   --scene-filter: brightness(0.68) saturate(0.85);
   --scene-scrim: linear-gradient(to top, oklch(10% 0.02 280 / 0.45), transparent 32%);
 
   --focus-ring: 0 0 0 2px oklch(15% 0.01 280), 0 0 0 4px var(--accent);
+  --solid-bg: oklch(21% 0.01 280);
+}
+
+/* ---------------------------------------------------------------- Nocturne */
+/* Para as horas tardias. Os números e as frases numa serifa de livro, fina; a interface
+   numa sem-serifa estreita e quieta. O material é uma tinta funda (escuro) ou um cinza de
+   lua (claro), quase opaco e sem brilho no topo. Nada claro e chamativo: no escuro o botão
+   principal é tinta, não cor, e a foto desce um pouco mais que na Haze. No claro a foto
+   fica como está. */
+[data-atmosphere="nocturne"] {
+  --ink: oklch(24% 0.045 262);
+  --ink-2: oklch(39% 0.04 262);
+  --ink-3: oklch(49% 0.035 262);
+
+  --hairline: oklch(28% 0.05 262 / 0.12);
+  --fill-hover: oklch(28% 0.05 262 / 0.06);
+  --fill-active: oklch(28% 0.05 262 / 0.1);
+  --fill-selected: oklch(99% 0.005 255 / 0.9);
+  --fill-selected-shadow:
+    0 1px 2px oklch(20% 0.05 262 / 0.12), 0 0 0 0.5px oklch(20% 0.05 262 / 0.06);
+
+  --accent: oklch(31% 0.06 262);
+  --accent-hover: oklch(26% 0.06 262);
+  --accent-ink: oklch(97% 0.01 250);
+  --accent-soft: oklch(31% 0.06 262 / 0.1);
+  --danger: oklch(50% 0.15 20);
+
+  --glass-bg: oklch(94% 0.014 255 / 0.82);
+  --glass-bg-strong: oklch(95% 0.012 255 / 0.93);
+  --glass-filter: blur(28px) saturate(1.1);
+  --glass-border: oklch(100% 0 0 / 0.4);
+  --glass-highlight: inset 0 0 0 0 transparent;
+  --glass-shadow:
+    0 14px 40px -16px oklch(25% 0.06 262 / 0.38), 0 1px 3px oklch(25% 0.06 262 / 0.08);
+
+  --orb-bg: oklch(96% 0.012 255 / 0.5);
+  --orb-filter: blur(22px) saturate(1.1);
+  --orb-border: oklch(100% 0 0 / 0.4);
+  --orb-shadow: 0 24px 60px -24px oklch(25% 0.06 262 / 0.35);
+
+  --scene-filter: none;
+  --scene-scrim: linear-gradient(to top, oklch(20% 0.05 262 / 0.3), transparent 32%);
+  --scene-ink: oklch(98% 0.006 250);
+  --scene-ink-soft: oklch(91% 0.014 250);
+  --scene-text-shadow: 0 1px 2px oklch(14% 0.04 262 / 0.4), 0 2px 16px oklch(14% 0.04 262 / 0.3);
+  --scene-text-shadow-mixed:
+    0 1px 2px oklch(14% 0.04 262 / 0.55), 0 0 12px oklch(14% 0.04 262 / 0.35),
+    0 2px 32px oklch(14% 0.04 262 / 0.3);
+  --scene-ink-on-light: oklch(21% 0.045 262);
+  --scene-ink-soft-on-light: oklch(32% 0.045 262);
+  --scene-text-shadow-on-light: 0 1px 1px oklch(100% 0 0 / 0.3), 0 2px 16px oklch(100% 0 0 / 0.35);
+
+  --focus-ring: 0 0 0 2px oklch(99% 0 0), 0 0 0 4px var(--accent);
+
+  --font-ui: "Inter Tight Variable", system-ui, sans-serif;
+  --font-glance: "EB Garamond Variable", Georgia, serif;
+  --font-display: "EB Garamond Variable", Georgia, serif;
+  --glance-weight: 400;
+  --glance-tracking: -0.01em;
+
+  --shape-control: 0.875rem;
+  --shape-field: 0.625rem;
+  --shape-card: 1.375rem;
+  --shape-panel: 1.375rem;
+  --shape-popover: 1.125rem;
+  --shape-tooltip: 0.625rem;
+  --glass-texture: none;
+
+  --primary-bg: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-ink: var(--accent-ink);
+  --solid-bg: oklch(95% 0.012 255);
+}
+
+[data-atmosphere="nocturne"][data-theme="dark"] {
+  --ink: oklch(93% 0.012 250);
+  --ink-2: oklch(79% 0.016 250);
+  --ink-3: oklch(67% 0.018 250);
+
+  --hairline: oklch(100% 0 0 / 0.08);
+  --fill-hover: oklch(100% 0 0 / 0.06);
+  --fill-active: oklch(100% 0 0 / 0.1);
+  --fill-selected: oklch(100% 0 0 / 0.11);
+  --fill-selected-shadow: inset 0 0 0 0.5px oklch(100% 0 0 / 0.08);
+
+  --accent: oklch(84% 0.035 245);
+  --accent-hover: oklch(89% 0.03 245);
+  --accent-ink: oklch(21% 0.035 262);
+  --accent-soft: oklch(84% 0.035 245 / 0.14);
+  --danger: oklch(74% 0.12 20);
+
+  --glass-bg: oklch(18% 0.022 262 / 0.82);
+  --glass-bg-strong: oklch(17% 0.022 262 / 0.93);
+  --glass-filter: blur(24px) saturate(1.05) brightness(0.85);
+  --glass-border: oklch(100% 0 0 / 0.05);
+  --glass-highlight: inset 0 0 0 0 transparent;
+  --glass-shadow: 0 14px 40px -14px oklch(5% 0.02 262 / 0.55);
+
+  --orb-bg: oklch(16% 0.026 262 / 0.48);
+  --orb-shadow: 0 30px 80px -24px oklch(5% 0.02 262 / 0.5);
+  --orb-border: oklch(100% 0 0 / 0.06);
+
+  --scene-filter: brightness(0.6) saturate(0.82);
+  --scene-scrim: linear-gradient(to top, oklch(10% 0.03 262 / 0.42), transparent 32%);
+
+  --focus-ring: 0 0 0 2px oklch(14% 0.02 262), 0 0 0 4px var(--accent);
+
+  /* O botão principal é tinta: nenhum retângulo claro acende no meio da noite. */
+  --primary-bg: oklch(100% 0 0 / 0.12);
+  --primary-hover: oklch(100% 0 0 / 0.17);
+  --primary-ink: var(--ink);
+  --solid-bg: oklch(18% 0.02 262);
+}
+
+/* ------------------------------------------------------------------- Étude */
+/* Para sessões de estudo. Instrumentos opacos, como objetos sobre a mesa (sem vidro, sem
+   desfoque); uma grotesca de jornal, firme; o verde de luminária de biblioteca só no
+   tempo e na ação principal. Branco de folha, não creme. */
+[data-atmosphere="etude"] {
+  --ink: oklch(21% 0.008 250);
+  --ink-2: oklch(40% 0.01 250);
+  --ink-3: oklch(51% 0.01 250);
+
+  --hairline: oklch(25% 0.01 250 / 0.1);
+  --fill-hover: oklch(25% 0.01 250 / 0.05);
+  --fill-active: oklch(25% 0.01 250 / 0.09);
+  --fill-selected: oklch(100% 0 0);
+  --fill-selected-shadow:
+    0 1px 2px oklch(20% 0.01 250 / 0.14), 0 0 0 0.5px oklch(20% 0.01 250 / 0.08);
+
+  --accent: oklch(47% 0.1 158);
+  --accent-hover: oklch(42% 0.1 158);
+  --accent-ink: oklch(99% 0 0);
+  --accent-soft: oklch(47% 0.1 158 / 0.12);
+  --danger: oklch(52% 0.17 25);
+
+  --glass-bg: oklch(98.6% 0.002 100);
+  --glass-bg-strong: oklch(98.6% 0.002 100);
+  --glass-filter: none;
+  --glass-border: oklch(25% 0.01 250 / 0.06);
+  --glass-highlight: inset 0 0 0 0 transparent;
+  --glass-shadow: 0 1px 2px oklch(25% 0.01 250 / 0.1), 0 16px 40px -16px oklch(25% 0.02 250 / 0.32);
+
+  --orb-bg: oklch(98.6% 0.002 100 / 0.55);
+  --orb-filter: blur(20px);
+  --orb-border: oklch(25% 0.01 250 / 0.14);
+  --orb-shadow: 0 20px 50px -20px oklch(25% 0.02 250 / 0.3);
+
+  --scene-filter: none;
+  --scene-scrim: linear-gradient(to top, oklch(18% 0.01 250 / 0.28), transparent 30%);
+  --scene-ink: oklch(99% 0.002 250);
+  --scene-ink-soft: oklch(93% 0.004 250);
+  --scene-text-shadow: 0 1px 2px oklch(12% 0.01 250 / 0.38), 0 2px 14px oklch(12% 0.01 250 / 0.26);
+  --scene-text-shadow-mixed:
+    0 1px 2px oklch(12% 0.01 250 / 0.5), 0 0 12px oklch(12% 0.01 250 / 0.35),
+    0 2px 32px oklch(12% 0.01 250 / 0.3);
+  --scene-ink-on-light: oklch(20% 0.008 250);
+  --scene-ink-soft-on-light: oklch(32% 0.01 250);
+  --scene-text-shadow-on-light: 0 1px 1px oklch(100% 0 0 / 0.3), 0 2px 16px oklch(100% 0 0 / 0.35);
+
+  --focus-ring: 0 0 0 2px oklch(99% 0 0), 0 0 0 4px var(--accent);
+
+  --font-ui: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --font-glance: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --font-display: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --glance-weight: 380;
+  --glance-tracking: -0.03em;
+
+  --shape-control: 0.625rem;
+  --shape-field: 0.5rem;
+  --shape-card: 1.125rem;
+  --shape-panel: 1.125rem;
+  --shape-popover: 0.875rem;
+  --shape-tooltip: 0.5rem;
+  --glass-texture: none;
+
+  --primary-bg: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-ink: var(--accent-ink);
+  --solid-bg: oklch(98.6% 0.002 100);
+}
+
+[data-atmosphere="etude"][data-theme="dark"] {
+  --ink: oklch(95% 0.004 250);
+  --ink-2: oklch(79% 0.006 250);
+  --ink-3: oklch(66% 0.008 250);
+
+  --hairline: oklch(100% 0 0 / 0.08);
+  --fill-hover: oklch(100% 0 0 / 0.06);
+  --fill-active: oklch(100% 0 0 / 0.1);
+  --fill-selected: oklch(100% 0 0 / 0.13);
+  --fill-selected-shadow: inset 0 0 0 0.5px oklch(100% 0 0 / 0.1);
+
+  --accent: oklch(77% 0.1 158);
+  --accent-hover: oklch(82% 0.09 158);
+  --accent-ink: oklch(20% 0.03 160);
+  --accent-soft: oklch(77% 0.1 158 / 0.14);
+  --danger: oklch(72% 0.13 25);
+
+  --glass-bg: oklch(23.5% 0.006 250);
+  --glass-bg-strong: oklch(22% 0.006 250);
+  --glass-filter: none;
+  --glass-border: oklch(100% 0 0 / 0.06);
+  --glass-highlight: inset 0 1px 0 oklch(100% 0 0 / 0.04);
+  --glass-shadow: 0 1px 2px oklch(0% 0 0 / 0.3), 0 16px 40px -14px oklch(0% 0 0 / 0.55);
+
+  --orb-bg: oklch(23.5% 0.006 250 / 0.5);
+  --orb-shadow: 0 30px 70px -24px oklch(0% 0 0 / 0.5);
+  --orb-border: oklch(100% 0 0 / 0.06);
+
+  --scene-filter: brightness(0.7) saturate(0.88);
+  --scene-scrim: linear-gradient(to top, oklch(10% 0.01 250 / 0.42), transparent 32%);
+
+  --focus-ring: 0 0 0 2px oklch(15% 0.005 250), 0 0 0 4px var(--accent);
+
+  --primary-bg: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-ink: var(--accent-ink);
+  --solid-bg: oklch(23.5% 0.006 250);
 }
 
 /* --------------------------------------------------- tokens do Arc, derivados */
-:root[data-atmosphere="nevoa"] {
+:root {
   --foreground: var(--ink);
   --background: oklch(97% 0.005 280);
   --text-secondary: var(--ink-2);
@@ -108,18 +371,18 @@
   --control-fill: var(--accent);
   --control-on: var(--accent);
   --control-glyph: var(--accent-ink);
-  --radius-panel: 1.5rem;
-  --radius-control: 0.875rem;
+  --radius-panel: var(--shape-popover);
+  --radius-control: var(--shape-tooltip);
   --font-body: var(--font-ui);
   --shadow-floating: var(--glass-shadow);
 }
-:root[data-atmosphere="nevoa"][data-theme="dark"] {
+:root[data-theme="dark"] {
   --background: oklch(16% 0.01 280);
 }
 
 /* ------------------------------------------------------------ acessibilidade */
-/* Sem transparência: o vidro vira superfície opaca. Opção no app (a media query só existe
-   no Chromium) e também a preferência do sistema. */
+/* Sem transparência: o vidro vira a superfície sólida da atmosfera. Opção no app (a media
+   query só existe no Chromium) e também a preferência do sistema. */
 @media (prefers-reduced-transparency: reduce) {
   :root {
     --glass-bg: var(--glass-bg-strong);
@@ -127,10 +390,9 @@
 }
 :root[data-transparency="reduced"] {
   --glass-filter: none;
-  --glass-bg: oklch(97% 0.005 280);
-  --glass-bg-strong: oklch(97% 0.005 280);
-}
-:root[data-transparency="reduced"][data-theme="dark"] {
-  --glass-bg: oklch(21% 0.01 280);
-  --glass-bg-strong: oklch(21% 0.01 280);
+  --orb-filter: none;
+  /* Sem desfoque, a bolha translúcida mostrava a foto inteira através: fica sólida também. */
+  --orb-bg: var(--solid-bg);
+  --glass-bg: var(--solid-bg);
+  --glass-bg-strong: var(--solid-bg);
 }

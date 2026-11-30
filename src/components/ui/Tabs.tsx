@@ -75,14 +75,14 @@ export function Tabs<T extends string>({
       role="radiogroup"
       aria-label={label}
       className={cn(
-        "relative flex items-center rounded-full bg-[var(--fill-hover)] p-1 shadow-[inset_0_0_0_1px_var(--hairline)]",
+        "tabs relative flex items-center rounded-ui-control bg-[var(--fill-hover)] p-1 shadow-[inset_0_0_0_1px_var(--hairline)]",
         full && "w-full",
         className,
       )}
     >
       <motion.span
         aria-hidden="true"
-        className="absolute top-1 bottom-1 left-0 rounded-full bg-[var(--fill-selected)] shadow-[var(--fill-selected-shadow)]"
+        className="tabs-indicator absolute top-1 bottom-1 left-0 rounded-ui-control bg-[var(--fill-selected)] shadow-[var(--fill-selected-shadow)]"
         style={{ x, width }}
       />
       {options.map((option) => {
@@ -97,10 +97,11 @@ export function Tabs<T extends string>({
             aria-checked={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              "relative flex items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-colors duration-200 focus-visible:z-10",
+              "relative flex items-center justify-center gap-2 rounded-ui-control font-medium whitespace-nowrap transition-colors duration-200 focus-visible:z-10",
               size === "md" ? "h-9 px-4 text-sm" : "h-7 px-3 text-[0.8125rem]",
               full && "flex-1",
-              selected ? "text-ink" : "text-ink-2 hover:text-ink",
+              // A tinta sobre o indicador: na Étude o indicador é tinta cheia e o texto, papel.
+              selected ? "text-[var(--fill-selected-ink,var(--ink))]" : "text-ink-2 hover:text-ink",
             )}
           >
             <span className="relative flex items-center gap-2 [&_svg]:size-4">

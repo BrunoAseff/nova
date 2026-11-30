@@ -32,7 +32,7 @@ function GridArrangeBar() {
           data-keep-awake
           role="toolbar"
           aria-label="Arrange this space"
-          className="glass glass-strong absolute inset-x-0 bottom-[clamp(1rem,3vh,2rem)] z-20 mx-auto flex w-fit items-center gap-3.5 rounded-full py-2 pr-2 pl-2"
+          className="glass glass-strong absolute inset-x-0 bottom-[clamp(1rem,3vh,2rem)] z-20 mx-auto flex w-fit items-center gap-3.5 rounded-ui-control py-2 pr-2 pl-2"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 16, transition: { duration: duration.base, ease: ease.out } }}

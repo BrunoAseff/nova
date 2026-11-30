@@ -8,7 +8,7 @@ import { AutoHeight } from "@/components/ui/AutoHeight";
 import { Reveal } from "@/components/ui/Reveal";
 import { Sheet } from "@/components/ui/Sheet";
 import { REMINDER_TYPE_LABEL } from "@/content/reminders";
-import { duration, ease } from "@/lib/motion";
+import { blurOf, duration, ease } from "@/lib/motion";
 import { useSceneTone } from "@/lib/sceneTone";
 import { useLayoutMode, useTouch } from "@/lib/useLayoutMode";
 import { cn } from "@/lib/utils";
@@ -38,7 +38,7 @@ const SceneButton = forwardRef<HTMLButtonElement, HTMLMotionProps<"button">>(fun
       ref={ref}
       type="button"
       className={cn(
-        "glass fade inline-flex h-8 items-center justify-center gap-1.5 rounded-full text-[0.8125rem] font-medium text-ink-2 transition-colors duration-150 hover:text-ink [&_svg]:size-4",
+        "glass fade inline-flex h-8 items-center justify-center gap-1.5 rounded-ui-control text-[0.8125rem] font-medium text-ink-2 transition-colors duration-150 hover:text-ink [&_svg]:size-4",
         className,
       )}
       {...props}
@@ -137,17 +137,17 @@ export function Reminders({ align }: { align: "start" | "end" | "center" }) {
             {current ? (
               <motion.figure
                 key={current.id}
-                className={cn("flex flex-col", alignClass)}
-                initial={{ opacity: 0, y: 6, filter: "blur(6px)" }}
+                className={cn("reminder flex flex-col", alignClass)}
+                initial={{ opacity: 0, y: 6, filter: blurOf(1.5) }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -6, filter: "blur(6px)" }}
+                exit={{ opacity: 0, y: -6, filter: blurOf(1.5) }}
                 transition={{ duration: duration.calm, ease: ease.out }}
               >
                 <figcaption className="fade text-[0.75rem] font-medium tracking-[0.08em] text-scene-ink-soft uppercase">
                   {REMINDER_TYPE_LABEL[current.type]}
                 </figcaption>
                 <p
-                  className="fade mt-1.5 leading-snug tracking-[-0.005em] text-balance"
+                  className="fade mt-1.5 font-display leading-snug tracking-[-0.005em] text-balance"
                   style={TEXT}
                 >
                   {current.text}

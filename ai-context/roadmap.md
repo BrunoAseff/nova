@@ -52,6 +52,7 @@ A proposta era clean, calma e tranquila. Na prática, a UI usa pretos muito escu
 - **Causa principal, achada no setup:** os sons ambiente são WAV sem compressão, de 22MB a **459MB** (Rain tem 459MB, Ocean Waves 161MB; ~830MB no total). Um loop curto em Opus/AAC deve ficar abaixo de 1–2MB cada. Os originais estão em `media/legacy/ambient-sounds/`.
 - Os alarmes são `.wav` de 0,25 a 1,5MB cada (4,6MB no total). Converter para um formato comprimido.
 - Fazer loop sem "gap" no som ambiente.
+- **Alarme do pomodoro:** a escolha do som e das repetições existe nos dados de cada espaço (`widgets.pomodoro.alarm`), mas a interface nova não tem onde escolher; hoje toca sempre o "Calming". Rever o conjunto (Rooster e Retro Game não combinam com um app calmo), e só então pôr a escolha no painel, com prévia ao tocar.
 
 ## 6. Performance · `pendente`
 
