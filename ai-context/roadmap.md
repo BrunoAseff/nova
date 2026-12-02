@@ -45,7 +45,7 @@ A proposta era clean, calma e tranquila. Na prática, a UI usa pretos muito escu
 
 - ~~Trocar os fundos gerados por IA~~ **feito**: 44 fotos do Pexels escolhidas pela atmosfera (licença Pexels, uso comercial livre). Decisão: seguir com fotos, não ilustrações. Créditos não aparecem no app (a licença não exige); o link de cada foto fica no catálogo.
 - ~~Contraste do texto na cena~~ **conferido**: a tinta adaptativa (`sceneTone`) segura bem nas fotos mais claras (Garden Cafe, Cherry Canal, Log Cabin), nos dois temas.
-- Rever as ilustrações SVG (features, 404, 500, temas) junto com o novo design. O pack comprado na primeira versão é do Notioly (zip local).
+- ~~Telas de estado~~ **feito**: página não encontrada (qualquer caminho além de `/`) e erro inesperado (error boundary no lugar da tela branca), com ilustrações do Notioly (pack comprado; zip em `media/`, só as usadas entram no repositório). `?crash` mostra a tela de erro no desenvolvimento.
 
 ## 5. Sons · `pendente`
 
