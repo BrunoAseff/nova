@@ -167,6 +167,9 @@
 /* L0 · cena */
 .scene-image {
   filter: var(--scene-filter);
+  /* A prévia minúscula (inline) esticada por baixo da foto enquanto ela carrega. */
+  background-size: cover;
+  background-position: center;
   transition:
     filter 600ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 900ms cubic-bezier(0.65, 0, 0.35, 1);

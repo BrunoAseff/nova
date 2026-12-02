@@ -102,7 +102,8 @@ export function useSceneTone(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const url = getBackground(backgroundId).url;
+    // A miniatura basta para médias por região (a amostra tem 96 px) e já está no cache.
+    const url = getBackground(backgroundId).thumb;
     let cancelled = false;
 
     const measure = async () => {

@@ -41,12 +41,11 @@ A proposta era clean, calma e tranquila. Na prática, a UI usa pretos muito escu
 
 **Fechado em 30/11/2026:** três atmosferas (Haze, Nocturne e Étude), cada uma com tipografia, material, forma e movimento próprios, no claro e no escuro, no computador e no celular. O histórico das rodadas está em [03b-prototipo.md](03b-prototipo.md).
 
-## 4. Imagens e ilustrações · `pendente`
+## 4. Imagens e ilustrações · `em andamento`
 
-- Dos 35 backgrounds, 26 são gerados por IA (`AIgenerated: true`). Trocar por fotos e ilustrações reais, de artistas e com licença clara.
-- Rever as ilustrações SVG (features, 404, 500, temas) junto com o novo design.
-- Organizar créditos e atribuições.
-- Com os fundos definitivos, remedir o contraste do texto na cena e corrigir o halo (`.on-scene`), que em cenas muito claras deixa a citação e o autor ilegíveis.
+- ~~Trocar os fundos gerados por IA~~ **feito**: 44 fotos do Pexels escolhidas pela atmosfera (licença Pexels, uso comercial livre). Decisão: seguir com fotos, não ilustrações. Créditos não aparecem no app (a licença não exige); o link de cada foto fica no catálogo.
+- ~~Contraste do texto na cena~~ **conferido**: a tinta adaptativa (`sceneTone`) segura bem nas fotos mais claras (Garden Cafe, Cherry Canal, Log Cabin), nos dois temas.
+- Rever as ilustrações SVG (features, 404, 500, temas) junto com o novo design. O pack comprado na primeira versão é do Notioly (zip local).
 
 ## 5. Sons · `pendente`
 
@@ -59,7 +58,7 @@ A proposta era clean, calma e tranquila. Na prática, a UI usa pretos muito escu
 
 ## 6. Performance · `pendente`
 
-- Carregamento dos backgrounds em tela cheia sem perder qualidade: formatos modernos, tamanhos responsivos, placeholder real por imagem (hoje todas usam o mesmo `blurBackground.png`) e pré-carregamento dos espaços vizinhos.
+- ~~Carregamento dos backgrounds~~ **feito**: AVIF em 1280/1920/2560 com WebP de reserva via `srcset`, prévia de ~24 px por foto, pré-carga dos fundos dos outros espaços depois que a cena assenta. Gerado por `pnpm backgrounds` a partir de `media/backgrounds/`.
 - Reduzir o `public/` de 20MB (vídeo da landing, wavs, etc.).
 - Tamanho do bundle: há 4 libs de ícones (lucide, phosphor-react, @phosphor-icons, tabler/react-icons) mais ~25 ícones próprios, e `framer-motion` e `motion` instalados ao mesmo tempo.
 - Revisar re-renders (o contexto gigante atual re-renderiza tudo).

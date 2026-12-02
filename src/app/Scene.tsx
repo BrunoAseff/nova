@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { type Background, getBackground } from "@/content/backgrounds";
-import { useActiveSpace } from "@/stores/spaces";
+import { useActiveSpace, useSpacesStore } from "@/stores/spaces";
 
 /** Duração do crossfade (igual à transição de opacidade de `.scene-image`) mais folga. */
 const SETTLE_FALLBACK_MS = 2000;
@@ -53,6 +53,8 @@ export function Scene() {
     return () => window.clearTimeout(timer);
   });
 
+  usePreloadOtherSpaces(phase === "settled");
+
   const layers = base ? [base, shown] : [shown];
 
   return (
@@ -60,30 +62,67 @@ export function Scene() {
       {layers.map((layer) => {
         const top = layer.id === shown.id;
         return (
-          <img
-            key={layer.id}
-            src={layer.url}
-            alt=""
-            data-hidden={top && base !== null && phase === "loading"}
-            className="scene-image absolute inset-0 size-full object-cover"
-            fetchPriority={top ? "high" : "auto"}
-            decoding="async"
-            onLoad={
-              top
-                ? () => setPhase((p) => (p === "loading" ? (base ? "fading" : "settled") : p))
-                : undefined
-            }
-            onTransitionEnd={
-              top
-                ? (event) => {
-                    if (event.propertyName === "opacity") settle();
-                  }
-                : undefined
-            }
-          />
+          <picture key={layer.id}>
+            <source type="image/avif" srcSet={layer.avif} sizes="100vw" />
+            <source type="image/webp" srcSet={layer.webp} sizes="100vw" />
+            <img
+              src={layer.url}
+              alt=""
+              data-hidden={top && base !== null && phase === "loading"}
+              className="scene-image absolute inset-0 size-full object-cover"
+              // A prévia minúscula aparece na hora (primeira visita, foto ainda baixando).
+              style={{ backgroundImage: `url(${layer.placeholder})` }}
+              fetchPriority={top ? "high" : "auto"}
+              decoding="async"
+              onLoad={
+                top
+                  ? () => setPhase((p) => (p === "loading" ? (base ? "fading" : "settled") : p))
+                  : undefined
+              }
+              onTransitionEnd={
+                top
+                  ? (event) => {
+                      if (event.propertyName === "opacity") settle();
+                    }
+                  : undefined
+              }
+            />
+          </picture>
         );
       })}
       <div className="scene-scrim absolute inset-0" />
     </div>
   );
+}
+
+/**
+ * Depois que a cena assenta, baixa em segundo plano os fundos dos outros espaços, para a
+ * troca de espaço já encontrar a foto no cache. `<link rel="preload">` com o mesmo
+ * `srcset` e `sizes` da cena escolhe o mesmo arquivo. Só AVIF: o raro navegador sem
+ * suporte ignora o link pelo `type` e baixa o WebP na hora da troca.
+ */
+function usePreloadOtherSpaces(ready: boolean) {
+  const ids = useSpacesStore((s) => s.spaces.map((space) => space.backgroundId).join(" "));
+  useEffect(() => {
+    if (!ready) return;
+    const links: HTMLLinkElement[] = [];
+    const handle = window.setTimeout(() => {
+      for (const id of new Set(ids.split(" "))) {
+        const background = getBackground(id);
+        const link = document.createElement("link");
+        link.rel = "preload";
+        link.as = "image";
+        link.fetchPriority = "low";
+        link.type = "image/avif";
+        link.imageSrcset = background.avif;
+        link.imageSizes = "100vw";
+        document.head.appendChild(link);
+        links.push(link);
+      }
+    }, 1500);
+    return () => {
+      window.clearTimeout(handle);
+      for (const link of links) link.remove();
+    };
+  }, [ready, ids]);
 }
