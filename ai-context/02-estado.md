@@ -23,7 +23,7 @@ Status: **feito em 26/11/2026** (ver "Implementação" no fim)
 ### Princípios
 
 1. **Uma fonte de verdade por dado.** O componente lê do store e chama uma ação; a persistência acontece sozinha (`persist` do Zustand).
-2. **Estado guarda dados, não apresentação.** Nada de JSX nem URL: só IDs (`backgroundId: "river-path"`, `icon: "home"`), resolvidos pelo catálogo em `src/content/`.
+2. **Estado guarda dados, não apresentação.** Nada de JSX nem URL: só IDs (`backgroundId: "reading-room"`, `icon: "home"`), resolvidos pelo catálogo em `src/content/`.
 3. **Três tipos de estado, tratados de forma diferente:**
    - **Preferências** (persistidas para sempre): espaços, widgets, lembretes, som escolhido, volume, tema.
    - **Sessão** (persistida, mas descartável): o pomodoro em andamento. Sobrevive a um reload.

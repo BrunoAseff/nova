@@ -167,21 +167,26 @@ export function createDefaultSpaces(): Space[] {
   relax.pomodoro = { ...relax.pomodoro, place: { x: 1, y: 1 }, size: "s" };
 
   return [
-    createSpace({ id: "home", name: "Home", icon: "home", widgets: home }),
-    // Cada espaço tem o seu fundo. Enquanto o catálogo definitivo não chega (item 4), em
-    // produção todos caem no mesmo; no protótipo já começam diferentes.
+    createSpace({
+      id: "home",
+      name: "Home",
+      icon: "home",
+      backgroundId: backgroundOr("bedside-lamp"),
+      widgets: home,
+    }),
+    // Cada espaço começa com um fundo diferente.
     createSpace({
       id: "focus",
       name: "Focus",
       icon: "focus",
-      backgroundId: backgroundOr("study-desk"),
+      backgroundId: backgroundOr("reading-room"),
       widgets: focus,
     }),
     createSpace({
       id: "relax",
       name: "Relax",
       icon: "relax",
-      backgroundId: backgroundOr("spring-mountains"),
+      backgroundId: backgroundOr("cherry-canal"),
       widgets: relax,
     }),
   ];

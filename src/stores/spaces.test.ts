@@ -118,7 +118,11 @@ describe("spaces store: reidratação", () => {
 
     const s = await hydrate({ spaces: broken, activeSpaceId: "home" });
 
-    expect(s.spaces[0]).toMatchObject({ id: "home", backgroundId: "river-path", name: "Space" });
+    expect(s.spaces[0]).toMatchObject({
+      id: "home",
+      backgroundId: "bedside-lamp",
+      name: "Space",
+    });
     expect(s.spaces[1]?.widgets.clock.format).toBe("24h");
     // O resto continua igual ao salvo.
     expect(s.spaces[2]).toEqual(spaces[2]);
