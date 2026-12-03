@@ -1,23 +1,34 @@
 import {
-  Bird,
+  AudioWaveform,
+  Bell,
+  Bike,
   BookOpen,
+  CircleDot,
   CloudRain,
-  CloudRainWind,
   Coffee,
+  Droplets,
   Fish,
   Flame,
   House,
   Leaf,
   type LucideIcon,
   Moon,
+  Music,
+  Orbit,
   Shell,
+  Snowflake,
+  Sparkles,
   Sprout,
   Sun,
+  Sunrise,
   Target,
   TreePalm,
+  Trees,
+  Trophy,
   Waves,
+  Wind,
 } from "lucide-react";
-import type { AmbientSoundId } from "./sounds";
+import type { AlarmSoundId, AmbientSoundId } from "./sounds";
 import type { SpaceIcon } from "./space-icons";
 
 /**
@@ -36,13 +47,27 @@ export const SPACE_ICON: Record<SpaceIcon, LucideIcon> = {
 };
 
 export const SOUND_ICON: Record<AmbientSoundId, LucideIcon> = {
-  "ocean-waves": Waves,
   rain: CloudRain,
-  "heavy-rain": CloudRainWind,
-  birds: Bird,
-  fire: Flame,
-  beach: Shell,
   tropical: TreePalm,
+  "ocean-waves": Waves,
+  beach: Shell,
+  river: Droplets,
+  forest: Trees,
+  fire: Flame,
   "crowded-cafe": Coffee,
   underwater: Fish,
+  wind: Wind,
+  space: Orbit,
+  "brown-noise": AudioWaveform,
+};
+
+export const ALARM_ICON: Record<AlarmSoundId, LucideIcon> = {
+  "soft-bell": Bell,
+  achievement: Trophy,
+  chimes: Sparkles,
+  "bike-bell": Bike,
+  "sleigh-bells": Snowflake,
+  gong: CircleDot,
+  harp: Music,
+  rooster: Sunrise,
 };

@@ -47,14 +47,11 @@ A proposta era clean, calma e tranquila. Na prática, a UI usa pretos muito escu
 - ~~Contraste do texto na cena~~ **conferido**: a tinta adaptativa (`sceneTone`) segura bem nas fotos mais claras (Garden Cafe, Cherry Canal, Log Cabin), nos dois temas.
 - ~~Telas de estado~~ **feito**: página não encontrada (qualquer caminho além de `/`) e erro inesperado (error boundary no lugar da tela branca), com ilustrações do Notioly (pack comprado; zip em `media/`, só as usadas entram no repositório). `?crash` mostra a tela de erro no desenvolvimento.
 
-## 5. Sons · `pendente`
+## 5. Sons · `feito`
 
-- Rever a qualidade dos sons ambiente; alguns são ruins.
-- Corrigir a demora para começar a tocar: hoje vêm por streaming do `utfs.io`, com um `new Audio()` criado só no play, sem preload.
-- **Causa principal, achada no setup:** os sons ambiente são WAV sem compressão, de 22MB a **459MB** (Rain tem 459MB, Ocean Waves 161MB; ~830MB no total). Um loop curto em Opus/AAC deve ficar abaixo de 1–2MB cada. Os originais estão em `media/legacy/ambient-sounds/`.
-- Os alarmes são `.wav` de 0,25 a 1,5MB cada (4,6MB no total). Converter para um formato comprimido.
-- Fazer loop sem "gap" no som ambiente.
-- **Alarme do pomodoro:** a escolha do som e das repetições existe nos dados de cada espaço (`widgets.pomodoro.alarm`), mas a interface nova não tem onde escolher; hoje toca sempre o "Calming". Rever o conjunto (Rooster e Retro Game não combinam com um app calmo), e só então pôr a escolha no painel, com prévia ao tocar.
+- ~~Tamanho, demora e loop~~ **feito**: `pnpm sounds` gera, dos originais em `media/sounds/`, Opus em WebM (0,8–1,5 MB) e AAC de reserva, com o volume igualado (os originais iam de -34 a -11 LUFS; agora -26 o ambiente, -18 o alarme). O som salvo pré-carrega ao abrir o app. O motor cruza duas vozes no fim do loop (sem corte), cruza ao trocar de som, entra e sai suave no play/pause, e o volume passa por Web Audio (funciona no iOS).
+- ~~Qualidade dos sons~~ **feito**: catálogo novo escolhido de ouvido (Mixkit e Pixabay, licenças sem crédito, e um brown noise gerado por nós). 12 ambientes: Rain, Tropical Rain, Ocean Waves, Beach, River, Forest, Fireplace, Café, Underwater, Wind & Snow, Space, Brown Noise. 8 alarmes: Soft Bell, Achievement, Chimes, Bike Bell, Sleigh Bells, Gong, Harp, Rooster. Cada ambiente foi cortado onde o volume do fim bate com o do começo (emenda ≤ 2 dB); origem e corte em `media/sounds/sources.json`.
+- ~~Alarme do pomodoro~~ **feito**: no painel, dentro do Pomodoro, liga e desliga o alarme, escolhe o som (com prévia ao clicar) e quantas vezes toca (1, 2 ou 3).
 
 ## 6. Performance · `pendente`
 

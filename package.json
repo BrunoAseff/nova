@@ -17,7 +17,8 @@
     "test": "vitest",
     "check": "biome ci . && tsc -b && vitest run && vite build",
     "deploy": "vite build && wrangler deploy",
-    "backgrounds": "node scripts/build-backgrounds.mjs"
+    "backgrounds": "node scripts/build-backgrounds.mjs",
+    "sounds": "node scripts/build-sounds.mjs"
   },
   "dependencies": {
     "@fontsource-variable/eb-garamond": "^5.3.0",

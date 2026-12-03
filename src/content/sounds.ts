@@ -1,31 +1,36 @@
 /**
- * Catálogos de sons. O estado guarda só o `id`.
- * `src` fica vazio até o item 5 do roadmap, que traz arquivos novos e comprimidos.
- * Enquanto não houver `src`, o motor de áudio simplesmente não toca.
+ * Catálogos de sons. O estado guarda só o `id`; o arquivo sai daqui.
+ * Os arquivos são gerados por `pnpm sounds` a partir dos originais em `media/sounds/`
+ * (volume igualado, Opus em WebM e AAC de reserva).
  */
 interface Sound {
   id: string;
   name: string;
-  src?: string;
 }
 
 export const ambientSounds = [
-  { id: "ocean-waves", name: "Ocean Waves" },
   { id: "rain", name: "Rain" },
-  { id: "heavy-rain", name: "Heavy Rain" },
-  { id: "birds", name: "Birds" },
-  { id: "fire", name: "Fire" },
+  { id: "tropical", name: "Tropical Rain" },
+  { id: "ocean-waves", name: "Ocean Waves" },
   { id: "beach", name: "Beach" },
-  { id: "tropical", name: "Tropical" },
-  { id: "crowded-cafe", name: "Crowded Cafe" },
+  { id: "river", name: "River" },
+  { id: "forest", name: "Forest" },
+  { id: "fire", name: "Fireplace" },
+  { id: "crowded-cafe", name: "Café" },
   { id: "underwater", name: "Underwater" },
+  { id: "wind", name: "Wind & Snow" },
+  { id: "space", name: "Space" },
+  { id: "brown-noise", name: "Brown Noise" },
 ] as const satisfies readonly Sound[];
 
 export const alarmSounds = [
-  { id: "calming", name: "Calming" },
-  { id: "flute", name: "Flute" },
-  { id: "digital-clock", name: "Digital Clock" },
-  { id: "retro-game", name: "Retro Game" },
+  { id: "soft-bell", name: "Soft Bell" },
+  { id: "achievement", name: "Achievement" },
+  { id: "chimes", name: "Chimes" },
+  { id: "bike-bell", name: "Bike Bell" },
+  { id: "sleigh-bells", name: "Sleigh Bells" },
+  { id: "gong", name: "Gong" },
+  { id: "harp", name: "Harp" },
   { id: "rooster", name: "Rooster" },
 ] as const satisfies readonly Sound[];
 
@@ -39,19 +44,26 @@ export const ambientSoundIds = ambientSounds.map((s) => s.id) as [
 export const alarmSoundIds = alarmSounds.map((s) => s.id) as [AlarmSoundId, ...AlarmSoundId[]];
 
 export const DEFAULT_AMBIENT_SOUND_ID: AmbientSoundId = "ocean-waves";
-export const DEFAULT_ALARM_SOUND_ID: AlarmSoundId = "calming";
+export const DEFAULT_ALARM_SOUND_ID: AlarmSoundId = "soft-bell";
 
-/**
- * Só no protótipo (dev): toca versões curtas em Opus geradas a partir dos WAVs do v1, em
- * `media/prototype-sounds/` (fora do git). Em produção continua sem som até o item 5.
- */
-function devSrc(sounds: readonly Sound[], id: string) {
-  if (!import.meta.env.DEV) return undefined;
-  return sounds === (alarmSounds as readonly Sound[])
-    ? `/media/prototype-sounds/alarm-${id}.opus`
-    : `/media/prototype-sounds/${id}.opus`;
+const files = import.meta.glob<string>("../assets/sounds/*.{webm,m4a}", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+/** Opus em WebM onde der (menor e melhor); AAC no Safari que não toca WebM. */
+let format: "webm" | "m4a" | undefined;
+function preferredFormat() {
+  format ??=
+    typeof Audio !== "undefined" && new Audio().canPlayType('audio/webm; codecs="opus"') !== ""
+      ? "webm"
+      : "m4a";
+  return format;
 }
 
 export function getSoundSrc(sounds: readonly Sound[], id: string): string | undefined {
-  return sounds.find((s) => s.id === id)?.src ?? devSrc(sounds, id);
+  if (!sounds.some((s) => s.id === id)) return undefined;
+  const name = sounds === (alarmSounds as readonly Sound[]) ? `alarm-${id}` : id;
+  return files[`../assets/sounds/${name}.${preferredFormat()}`];
 }

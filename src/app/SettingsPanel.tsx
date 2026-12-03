@@ -13,8 +13,10 @@ import { Toggle } from "@/components/ui/Toggle";
 import { useRovingGroup } from "@/components/ui/useRovingGroup";
 import { getBackground } from "@/content/backgrounds";
 import { breathingTechniques } from "@/content/breathing";
-import { SPACE_ICON } from "@/content/icons";
+import { ALARM_ICON, SPACE_ICON } from "@/content/icons";
+import { alarmSounds } from "@/content/sounds";
 import { spaceIcons } from "@/content/space-icons";
+import { previewAlarm } from "@/lib/audio/alarm";
 import { calm, duration, ease } from "@/lib/motion";
 import { useLayoutMode } from "@/lib/useLayoutMode";
 import { cn } from "@/lib/utils";
@@ -178,6 +180,20 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
                   onChange={(autoStart) => updateWidget(space.id, "pomodoro", { autoStart })}
                 />
               </Row>
+              <Row control label="Alarm">
+                <Toggle
+                  label="Play an alarm when a phase ends"
+                  checked={w.pomodoro.alarm.enabled}
+                  onChange={(enabled) =>
+                    updateWidget(space.id, "pomodoro", {
+                      alarm: { ...w.pomodoro.alarm, enabled },
+                    })
+                  }
+                />
+              </Row>
+              <Nested show={w.pomodoro.alarm.enabled}>
+                <AlarmPicker spaceId={space.id} />
+              </Nested>
             </Nested>
           </div>
 
@@ -247,6 +263,68 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
           )}
         </List>
       </div>
+    </div>
+  );
+}
+
+/** Som do alarme (com prévia ao escolher) e quantas vezes toca. */
+function AlarmPicker({ spaceId }: { spaceId: string }) {
+  const alarm = useActiveSpace().widgets.pomodoro.alarm;
+  const { updateWidget } = useSpacesStore.getState();
+  const set = (patch: Partial<typeof alarm>) =>
+    updateWidget(spaceId, "pomodoro", { alarm: { ...alarm, ...patch } });
+  const choose = (soundId: typeof alarm.soundId) => {
+    set({ soundId });
+    previewAlarm(soundId);
+  };
+  const roving = useRovingGroup(
+    alarmSounds.map((s) => s.id),
+    alarm.soundId,
+    choose,
+    { columns: 4 },
+  );
+
+  return (
+    <div className="flex flex-col gap-3 pt-1">
+      <div className="grid grid-cols-4 gap-1" role="radiogroup" aria-label="Alarm sound">
+        {alarmSounds.map((sound) => {
+          const Icon = ALARM_ICON[sound.id];
+          const selected = sound.id === alarm.soundId;
+          return (
+            // biome-ignore lint/a11y/useSemanticElements: opção visual de um radiogroup (padrão ARIA)
+            <button
+              key={sound.id}
+              {...roving(sound.id)}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => choose(sound.id)}
+              className={cn(
+                "flex h-16 flex-col items-center justify-center gap-1.5 rounded-ui-field px-1 text-[0.75rem] leading-tight transition-[background-color,color] duration-200",
+                selected
+                  ? "bg-accent-soft text-accent"
+                  : "text-ink-2 hover:bg-[var(--fill-hover)] hover:text-ink",
+              )}
+            >
+              <Icon className="size-[1.1rem]" aria-hidden="true" />
+              {sound.name}
+            </button>
+          );
+        })}
+      </div>
+      <Tabs
+        label="Times the alarm plays"
+        size="sm"
+        full
+        className="choice-tabs"
+        value={String(alarm.repeat) as "1" | "2" | "3"}
+        onChange={(value) => set({ repeat: Number(value) })}
+        options={[
+          { value: "1", label: "Once" },
+          { value: "2", label: "Twice" },
+          { value: "3", label: "3 times" },
+        ]}
+      />
     </div>
   );
 }

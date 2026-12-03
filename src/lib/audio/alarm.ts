@@ -36,3 +36,14 @@ function playTimes(src: string, times: number) {
     next();
   });
 }
+
+let preview: HTMLAudioElement | null = null;
+
+/** Prévia ao escolher o alarme no painel: toca uma vez e interrompe a prévia anterior. */
+export function previewAlarm(soundId: string) {
+  const src = getSoundSrc(alarmSounds, soundId);
+  if (!src) return;
+  preview?.pause();
+  preview = new Audio(src);
+  void preview.play().catch(() => {});
+}

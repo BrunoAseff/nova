@@ -272,4 +272,4 @@ A medição amostra os pixels da foto atrás de cada texto, aplica o scrim globa
 
 ### Só no protótipo
 
-- **Sons de dev:** em dev, os sons tocam a partir de `media/prototype-sounds/`, com 90s em Opus gerados dos WAVs do v1, fora do git. Em produção continua sem som até o item 5.
+- **Sons:** gerados por `pnpm sounds` a partir dos originais em `media/sounds/` (fora do git): Opus em WebM e AAC de reserva, em `src/assets/sounds/`.
