@@ -47,6 +47,10 @@ export function App() {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.atmosphere = atmosphere;
+    // Uma logo por atmosfera: o favicon troca junto (e segue o tema do navegador por dentro).
+    document
+      .querySelector<HTMLLinkElement>('link[rel="icon"]')
+      ?.setAttribute("href", `/logo/${atmosphere}.svg`);
     root.dataset.attention = attention;
     if (reduceTransparency) root.dataset.transparency = "reduced";
     else delete root.dataset.transparency;

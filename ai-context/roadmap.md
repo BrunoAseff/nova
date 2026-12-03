@@ -62,12 +62,12 @@ A proposta era clean, calma e tranquila. Na prática, a UI usa pretos muito escu
 - **Som**: a pré-carga do som salvo espera 4 s (não disputa banda com fundo e código) e é pulada em conexão lenta ou com economia de dados.
 - Lighthouse (build de produção): mobile 91 (FCP 2,5 s, LCP 3,0 s, TBT ~0, CLS 0,004, 624KiB na carga), desktop 100 (FCP 0,5 s, LCP 0,7 s, 964KiB). O FCP mobile é limitado pelo JS inicial na rede 4G simulada.
 
-## 7. Logo nova · `pendente`
+## 7. Logo nova · `feito`
 
-A logo atual (`public/logo.svg`) será descartada. É uma identidade nova do zero, feita mais para o final, quando paleta e tipografia (item 3) já estiverem definidos.
-
-- Logo, favicon, ícones do app (PWA, se entrar no item 6) e imagem de compartilhamento (Open Graph).
-- Trocar `public/logo.svg` e as referências no `index.html`.
+- ~~Logo~~ **feito**: uma logo por atmosfera, desenhadas à mão em SVG (grade de 32, sem IA generativa), escolhidas em duas rodadas de opções (`.icon-work/logo/`). Haze: **Lente** (dois círculos em tons diferentes, o encontro cheio). Nocturne: **Gibosa** (anel fino e a lua quase cheia pelo terminador). Étude: **Quadrante negativo** (quadrado cheio com um quarto de círculo recortado). Ficam em `public/logo/<atmosfera>.svg`, com a cor de acento de cada uma e versão clara/escura pelo `prefers-color-scheme` do próprio SVG.
+- ~~Favicon~~ **feito**: troca com a atmosfera (script do `index.html` antes da pintura e `App.tsx` depois). O `public/logo.svg` antigo saiu.
+- ~~README~~ **feito**: as três no topo.
+- ~~Ícone e compartilhamento~~ **feito**, com o Haze (a atmosfera padrão): `public/apple-touch-icon.png` (180 px, Lente sobre lavanda clara) e `public/og.jpg` (1200×630, o app de verdade no Home com a logo), mais as tags Open Graph/Twitter no `index.html` apontando para `https://novaspaces.io`.
 - **Ícones próprios** (adiados do item 3): só depois da logo, derivados da identidade nova. Até lá fica o Lucide. A primeira tentativa foi rejeitada por ser fechada, simétrica e pesada (ver `03b`, passo 2). O próximo conjunto precisa manter a fluidez do Lucide: formas abertas, gesto e espaço vazio.
 
 ## 8. Limpeza e qualidade · `pendente`
@@ -75,7 +75,7 @@ A logo atual (`public/logo.svg`) será descartada. É uma identidade nova do zer
 - Dependências mortas ou usadas uma única vez (axios, immer, ts-prune…).
 - Restos de debug: `console.log`, `public/test.svg`, migration `test`, origem de Codespaces no `next.config.js`.
 - Lint, format e CI atualizados para a nova stack.
-- README e prints novos para o portfólio.
+- ~~README e prints novos~~ **feito**: README de apresentação (o que é, por que, cada recurso, as três atmosferas, atalhos, créditos) com prints reais em `docs/readme/`; o setup ficou no fim.
 
 ## 9. Revisão das features · `pendente`
 
