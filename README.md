@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://novaspaces.io"><strong>Open Nova →</strong></a>
+  <a href="https://nova.brunoaseff2.workers.dev"><strong>Open Nova →</strong></a>
 </p>
 
 <p align="center">
