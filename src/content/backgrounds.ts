@@ -1,275 +1,111 @@
-export type Color =
-  | "Green"
-  | "Yellow"
-  | "Orange"
-  | "Red"
-  | "Pink"
-  | "Purple"
-  | "Blue";
-export type Environment =
-  | "Nature"
-  | "Urban"
-  | "Home"
-  | "Interior"
-  | "Exterior"
-  | "Space"
-  | "Underwater"
-  | "Fantasy"
-  | "Abstract";
+import placeholders from "./background-placeholders.json";
 
-interface Background {
+/**
+ * Catálogo de fundos. O estado guarda só o `id`; as URLs saem daqui.
+ *
+ * Fotos do Pexels (licença Pexels: uso comercial livre, sem crédito obrigatório), escolhidas
+ * pela atmosfera. Os originais ficam em `media/backgrounds/` (fora do git) e as versões são
+ * geradas por `pnpm backgrounds`: AVIF em três larguras, WebP de reserva, miniatura e uma
+ * prévia minúscula em base64. O Vite as importa com hash no nome, então o cache é imutável.
+ */
+export interface Background {
+  id: string;
   name: string;
+  /** `srcset` em AVIF (1280, 1920, 2560 px). */
+  avif: string;
+  /** `srcset` em WebP (1280, 1920 px), para navegador sem AVIF. */
+  webp: string;
+  /** WebP de 1920 px: o `src` de reserva. */
   url: string;
-  AIgenerated: boolean;
-  environment: Environment[];
-  color: Color[];
+  /** 320 px, na proporção original: seletor e medida de tom da cena. */
+  thumb: string;
+  /** ~24 px em base64: aparece na hora enquanto a foto carrega. */
+  placeholder: string;
 }
 
-export const backgrounds: Background[] = [
-  {
-    name: "River Path",
-    url: "https://utfs.io/f/C3k2e5UQDa979nPTYgc69pKfgXcSlCYx1ADa82uERWQ3BFUM",
-    AIgenerated: true,
-    environment: ["Nature", "Exterior"],
-    color: ["Blue", "Green"],
-  },
-  {
-    name: "Urban Home",
-    url: "https://utfs.io/f/C3k2e5UQDa97qNLJQrK3AnU62taIhXg1udLRSOWqxHmJYEwp",
-    AIgenerated: true,
-    environment: ["Urban", "Home", "Interior"],
-    color: ["Yellow", "Orange"],
-  },
-  {
-    name: "Clear Sky",
-    url: "https://utfs.io/f/C3k2e5UQDa97zWYU4h40actImBjTwGV2Pxn86bhJ3koWCOfZ",
-    AIgenerated: true,
-    environment: ["Abstract", "Exterior"],
-    color: ["Blue"],
-  },
-
-  {
-    name: "Train in the Fields",
-    url: "https://utfs.io/f/C3k2e5UQDa97Ru9oGRCJOrwSdFfUARDM9K6WN4uP3YHB1tzj",
-    AIgenerated: true,
-    environment: ["Interior", "Nature"],
-    color: ["Blue", "Green"],
-  },
-  {
-    name: "Snowy Village",
-    url: "https://utfs.io/f/C3k2e5UQDa97C0xLTzUQDa97Iph6GyEiXlKSb4T2gLm38jfv",
-    AIgenerated: true,
-    environment: ["Nature", "Exterior", "Urban"],
-    color: ["Orange"],
-  },
-  {
-    name: "Messy Desk",
-    url: "https://utfs.io/f/C3k2e5UQDa9715lJJA3des8fHYobiMNpx0Z25hGRuCJ9ngSL",
-    AIgenerated: true,
-    environment: ["Home", "Interior"],
-    color: ["Yellow", "Orange"],
-  },
-
-  {
-    name: "Snowy Town",
-    url: "https://utfs.io/f/C3k2e5UQDa97S6U0ilOePR7Q1kdFuxXnho4r9BwGHfzIvE62",
-    AIgenerated: true,
-    environment: ["Urban", "Exterior"],
-    color: ["Yellow", "Blue"],
-  },
-  {
-    name: "Relaxed Bedroom",
-    url: "https://utfs.io/f/C3k2e5UQDa97pSD5LBH6I70sTp2gAdSxjHJ4WG58XBnPbzqR",
-    AIgenerated: true,
-    environment: ["Interior", "Home"],
-    color: ["Pink", "Purple", "Orange"],
-  },
-
-  {
-    name: "Tropical Beach",
-    url: "https://utfs.io/f/C3k2e5UQDa97VCSXUCFFhCzlGAs7XH09cb8NjMWwamyqpgoS",
-    AIgenerated: true,
-    environment: ["Nature", "Exterior"],
-    color: ["Blue", "Green"],
-  },
-  {
-    name: "Study Desk",
-    url: "https://utfs.io/f/C3k2e5UQDa977mf9rk3QSgKEy6P3XRVFpAUut0Nr4j5TWbox",
-    AIgenerated: true,
-    environment: ["Interior", "Home"],
-    color: ["Green", "Yellow"],
-  },
-  {
-    name: "Pastel Gradient",
-    url: "https://utfs.io/f/C3k2e5UQDa97ZQ10vFh2brOVI7fjczZ52q1kMDHQ6GPJXdAL",
-    AIgenerated: false,
-    environment: ["Abstract"],
-    color: ["Blue", "Pink"],
-  },
-
-  {
-    name: "Spring Mountains",
-    url: "https://utfs.io/f/C3k2e5UQDa978XYNPAeNEXAsdvYOtoDCgkcxwzbWpPGliarf",
-    AIgenerated: true,
-    environment: ["Nature", "Exterior"],
-    color: ["Blue", "Green"],
-  },
-  {
-    name: "Winter River",
-    url: "https://utfs.io/f/C3k2e5UQDa973OJ7VjtFfXEidH8voerSJwIWZbN290sKV1uA",
-    AIgenerated: true,
-    environment: ["Nature", "Exterior"],
-    color: ["Blue"],
-  },
-  {
-    name: "Stars in the Sky",
-    url: "https://utfs.io/f/C3k2e5UQDa97osG6CuzYs2RU3CV7Lg5mwGXeZpBJD4FAEf9T",
-    AIgenerated: false,
-    environment: ["Exterior"],
-    color: ["Blue"],
-  },
-
-  {
-    name: "Underwater Coral",
-    url: "https://utfs.io/f/C3k2e5UQDa976FoLYWQiuIYh8o5ALpQi7DfyXPmj1Jk2KbHS",
-    AIgenerated: true,
-    environment: ["Underwater"],
-    color: ["Blue", "Green", "Pink"],
-  },
-  {
-    name: "Horizon at Night",
-    url: "https://utfs.io/f/C3k2e5UQDa97M10VSrR3JFIrwt6CGugmhq9aQXeHRvS8npBk",
-    AIgenerated: false,
-    environment: ["Nature", "Exterior"],
-    color: ["Blue", "Green"],
-  },
-
-  {
-    name: "Lofi Desk",
-    url: "https://utfs.io/f/C3k2e5UQDa97oa54Z0zYs2RU3CV7Lg5mwGXeZpBJD4FAEf9T",
-    AIgenerated: true,
-    environment: ["Interior", "Home"],
-    color: ["Orange", "Pink"],
-  },
-  {
-    name: "Countryside Farmhouse",
-    url: "https://utfs.io/f/C3k2e5UQDa97y2SOkr9cqGPsb7SQOBHKydVteUNn3roRwFiI",
-    AIgenerated: true,
-    environment: ["Nature", "Exterior", "Urban"],
-    color: ["Green", "Yellow", "Blue"],
-  },
-  {
-    name: "Green Field",
-    url: "https://utfs.io/f/C3k2e5UQDa97QJVFrk5feZREi0MsQ2bqLCGygxKtDAOzkHFp",
-    AIgenerated: true,
-    environment: ["Nature", "Exterior"],
-    color: ["Green", "Blue"],
-  },
-  {
-    name: "Comfortable Room",
-    url: "https://utfs.io/f/C3k2e5UQDa97TTL9SBW25bLAy4PQEaKIVndol0w8C7tkGmiz",
-    AIgenerated: true,
-    environment: ["Interior", "Home"],
-    color: ["Green", "Yellow", "Blue"],
-  },
-  {
-    name: "Ancient Babylon",
-    url: "https://utfs.io/f/C3k2e5UQDa97TnMM8GW25bLAy4PQEaKIVndol0w8C7tkGmiz",
-    AIgenerated: true,
-    environment: ["Exterior", "Fantasy"],
-    color: ["Green", "Yellow", "Blue"],
-  },
-  {
-    name: "Mesh Gradient",
-    url: "https://utfs.io/f/C3k2e5UQDa97SeJyMCOePR7Q1kdFuxXnho4r9BwGHfzIvE62",
-    AIgenerated: false,
-    environment: ["Abstract"],
-    color: ["Purple", "Yellow", "Pink"],
-  },
-  {
-    name: "Sunset Store",
-    url: "https://utfs.io/f/C3k2e5UQDa97q5u7PyK3AnU62taIhXg1udLRSOWqxHmJYEwp",
-    AIgenerated: true,
-    environment: ["Exterior", "Urban"],
-    color: ["Purple", "Pink"],
-  },
-  {
-    name: "Rainy Street",
-    url: "https://utfs.io/f/C3k2e5UQDa97QHheKP5feZREi0MsQ2bqLCGygxKtDAOzkHFp",
-    AIgenerated: true,
-    environment: ["Exterior", "Urban"],
-    color: ["Green"],
-  },
-  {
-    name: "Pink Gradient",
-    url: "https://utfs.io/f/C3k2e5UQDa97uxpXOVdwRDbAWfmVcyi74YrQg1K2T9PZBCjs",
-    AIgenerated: false,
-    environment: ["Abstract"],
-    color: ["Pink"],
-  },
-  {
-    name: "Serene Room",
-    url: "https://utfs.io/f/C3k2e5UQDa97nyIYxxX2EvyXdZlHGqUSe9QR78j5KOFBINV1",
-    AIgenerated: true,
-    environment: ["Interior"],
-    color: ["Pink"],
-  },
-  {
-    name: "Fireplace at home",
-    url: "https://utfs.io/f/C3k2e5UQDa97czxZa9BSHP9qsgFjyxtWURubVrkaThmp2A3i",
-    AIgenerated: true,
-    environment: ["Home", "Interior"],
-    color: ["Orange", "Yellow", "Blue"],
-  },
-  {
-    name: "White Pyramid",
-    url: "https://utfs.io/f/C3k2e5UQDa97bmfjjuSH2vPXFuN0kA7dBnLE9gaoplTRxGSK",
-    AIgenerated: true,
-    environment: ["Exterior", "Fantasy"],
-    color: ["Yellow", "Blue"],
-  },
-  {
-    name: "Rocket Launch",
-    url: "https://utfs.io/f/C3k2e5UQDa972fXDpE7CdSL1HsIwEuK4TvJXprUencqoxa8W",
-    AIgenerated: false,
-    environment: ["Exterior", "Space"],
-    color: ["Orange", "Blue"],
-  },
-  {
-    name: "Mysterious Forest",
-    url: "https://utfs.io/f/C3k2e5UQDa97onLc7CzYs2RU3CV7Lg5mwGXeZpBJD4FAEf9T",
-    AIgenerated: true,
-    environment: ["Nature", "Exterior"],
-    color: ["Purple", "Blue"],
-  },
-  {
-    name: "Northern Lights",
-    url: "https://utfs.io/f/C3k2e5UQDa97muCaQbLmYbI8vkCjxR4erVZSDa03MG52T1yH",
-    AIgenerated: false,
-    environment: ["Nature", "Exterior"],
-    color: ["Blue", "Green"],
-  },
-
-  {
-    name: "Countryside Hills",
-    url: "https://utfs.io/f/C3k2e5UQDa97Me5yDBR3JFIrwt6CGugmhq9aQXeHRvS8npBk",
-    AIgenerated: true,
-    environment: ["Nature", "Exterior"],
-    color: ["Green", "Yellow", "Blue"],
-  },
-  {
-    name: "Viking Castle",
-    url: "https://utfs.io/f/C3k2e5UQDa97y7KbB59cqGPsb7SQOBHKydVteUNn3roRwFiI",
-    AIgenerated: true,
-    environment: ["Fantasy", "Exterior"],
-    color: ["Blue", "Orange"],
-  },
-
-  {
-    name: "Mountains in Snow",
-    url: "https://utfs.io/f/C3k2e5UQDa971WqkmA3des8fHYobiMNpx0Z25hGRuCJ9ngSL",
-    AIgenerated: false,
-    environment: ["Nature", "Exterior"],
-    color: ["Blue"],
-  },
+const CATALOG: [id: string, name: string][] = [
+  ["hawarden-library", "Hawarden Library"], // https://www.pexels.com/photo/31376701/
+  ["garden-cafe", "Garden Café"], // https://www.pexels.com/photo/12913665/
+  ["lantern-hall", "Lantern Hall"], // https://www.pexels.com/photo/36158467/
+  ["string-light-cafe", "String Light Café"], // https://www.pexels.com/photo/37157250/
+  ["night-cafe", "Night Café"], // https://www.pexels.com/photo/1658112/
+  ["cobblestone-dusk", "Cobblestone Dusk"], // https://www.pexels.com/photo/18720262/
+  ["bookstore-at-dusk", "Bookstore at Dusk"], // https://www.pexels.com/photo/18243966/
+  ["rijksmuseum-library", "Rijksmuseum Library"], // https://www.pexels.com/photo/31267820/
+  ["reading-room", "Reading Room"], // https://www.pexels.com/photo/38543249/
+  ["dark-bookshelves", "Dark Bookshelves"], // https://www.pexels.com/photo/14493661/
+  ["desk-lamp", "Desk Lamp"], // https://www.pexels.com/photo/568290/
+  ["fairy-light-bedroom", "Fairy Light Bedroom"], // https://www.pexels.com/photo/1879061/
+  ["bedside-lamp", "Bedside Lamp"], // https://www.pexels.com/photo/26546548/
+  ["arched-window", "Arched Window"], // https://www.pexels.com/photo/34282675/
+  ["evening-bedroom", "Evening Bedroom"], // https://www.pexels.com/photo/35321609/
+  ["tea-and-study", "Tea and Study"], // https://www.pexels.com/photo/37397517/
+  ["candle-desk", "Candle Desk"], // https://www.pexels.com/photo/19075730/
+  ["rainy-kyoto", "Rainy Kyoto"], // https://www.pexels.com/photo/32022948/
+  ["kyoto-lanterns", "Kyoto Lanterns"], // https://www.pexels.com/photo/30491451/
+  ["winter-kyoto", "Winter Kyoto"], // https://www.pexels.com/photo/40925564/
+  ["garden-cottage", "Garden Cottage"], // https://www.pexels.com/photo/33454102/
+  ["tea-house", "Tea House"], // https://www.pexels.com/photo/34938012/
+  ["kyoto-garden", "Kyoto Garden"], // https://www.pexels.com/photo/36659304/
+  ["log-cabin", "Log Cabin"], // https://www.pexels.com/photo/9056659/
+  ["cabin-lounge", "Cabin Lounge"], // https://www.pexels.com/photo/9056661/
+  ["lodge-hearth", "Lodge Hearth"], // https://www.pexels.com/photo/9890656/
+  ["aurora-village", "Aurora Village"], // https://www.pexels.com/photo/9995892/
+  ["forest-hut", "Forest Hut"], // https://www.pexels.com/photo/15888621/
+  ["hobbit-door", "Hobbit Door"], // https://www.pexels.com/photo/17824134/
+  ["snowy-village-night", "Snowy Village Night"], // https://www.pexels.com/photo/161254/
+  ["winter-lakeside", "Winter Lakeside"], // https://www.pexels.com/photo/10171300/
+  ["snowy-town-lights", "Snowy Town Lights"], // https://www.pexels.com/photo/35044942/
+  ["aurora-cabin", "Aurora Cabin"], // https://www.pexels.com/photo/91216/
+  ["aurora-roof", "Aurora Roof"], // https://www.pexels.com/photo/597667/
+  ["red-cabins-aurora", "Red Cabins Aurora"], // https://www.pexels.com/photo/27852579/
+  ["hilltop-aurora", "Hilltop Aurora"], // https://www.pexels.com/photo/29537930/
+  ["snowy-cabins-aurora", "Snowy Cabins Aurora"], // https://www.pexels.com/photo/31126199/
+  ["crimson-aurora", "Crimson Aurora"], // https://www.pexels.com/photo/33889594/
+  ["milky-way-peaks", "Milky Way Peaks"], // https://www.pexels.com/photo/36575404/
+  ["misty-laurisilva", "Misty Laurisilva"], // https://www.pexels.com/photo/29762030/
+  ["forest-light", "Forest Light"], // https://www.pexels.com/photo/34070596/
+  ["cloud-forest", "Cloud Forest"], // https://www.pexels.com/photo/39040625/
+  ["cherry-tunnel", "Cherry Tunnel"], // https://www.pexels.com/photo/14978029/
+  ["cherry-canal", "Cherry Canal"], // https://www.pexels.com/photo/16154015/
 ];
+
+const files = import.meta.glob<string>("../assets/backgrounds/*/*.{avif,webp}", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+function file(id: string, name: string): string {
+  const url = files[`../assets/backgrounds/${id}/${name}`];
+  if (!url) throw new Error(`Fundo sem arquivo: ${id}/${name} (rode \`pnpm backgrounds\`)`);
+  return url;
+}
+
+const srcset = (id: string, format: string, widths: number[]) =>
+  widths.map((w) => `${file(id, `${w}.${format}`)} ${w}w`).join(", ");
+
+export const backgrounds: readonly Background[] = CATALOG.map(([id, name]) => ({
+  id,
+  name,
+  avif: srcset(id, "avif", [1280, 1920, 2560]),
+  webp: srcset(id, "webp", [1280, 1920]),
+  url: file(id, "1920.webp"),
+  thumb: file(id, "thumb.webp"),
+  placeholder: (placeholders as Record<string, string>)[id] ?? "",
+}));
+
+export type BackgroundId = string;
+
+export const backgroundIds = backgrounds.map((b) => b.id) as [BackgroundId, ...BackgroundId[]];
+export const DEFAULT_BACKGROUND_ID: BackgroundId = "bedside-lamp";
+
+/** O fundo pedido, se existir no catálogo; senão o padrão (ids antigos salvos caem aqui). */
+export function backgroundOr(id: string): BackgroundId {
+  return backgrounds.some((b) => b.id === id) ? id : DEFAULT_BACKGROUND_ID;
+}
+
+export function getBackground(id: string): Background {
+  // biome-ignore lint/style/noNonNullAssertion: o catálogo de produção nunca é vazio
+  return backgrounds.find((b) => b.id === id) ?? backgrounds[0]!;
+}
