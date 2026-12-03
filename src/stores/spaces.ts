@@ -172,7 +172,7 @@ export function createDefaultSpaces(): Space[] {
       id: "focus",
       name: "Focus",
       icon: "focus",
-      backgroundId: backgroundOr("reading-room"),
+      backgroundId: backgroundOr("garden-cafe"),
       widgets: focus,
     }),
     createSpace({
