@@ -1,5 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { Moon, Plus, Sun, Trash2, X } from "lucide-react";
+import { Moon, Pencil, Plus, Sun, Trash2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ElasticSlider } from "@/components/arc/elastic-slider/elastic-slider";
@@ -16,6 +16,8 @@ import { breathingTechniques } from "@/content/breathing";
 import { ALARM_ICON, SPACE_ICON } from "@/content/icons";
 import { alarmSounds } from "@/content/sounds";
 import { spaceIcons } from "@/content/space-icons";
+import { PLACED_WIDGET_LABEL, type PlacedWidget } from "@/content/widgets";
+import { usePhraseEditRequest } from "@/features/quote/editRequest";
 import { previewAlarm } from "@/lib/audio/alarm";
 import { calm, duration, ease } from "@/lib/motion";
 import { askForNotifications, notificationsBlocked, notificationsSupported } from "@/lib/notify";
@@ -48,8 +50,62 @@ function Nested({ show, children }: { show: boolean; children: ReactNode }) {
   );
 }
 
+/**
+ * O nome do widget no topo do bloco dele. O nome e as próprias opções explicam; o painel
+ * não ganha parágrafos de ajuda (a simplicidade é parte do Nova).
+ */
+function widgetName(id: PlacedWidget) {
+  return { label: <span className="font-medium">{PLACED_WIDGET_LABEL[id]}</span> };
+}
+
+/**
+ * As frases da pessoa, só para ler. Elas se escrevem na tela, onde aparecem: clicar numa
+ * fecha o painel e abre o editor no widget, já nela; sem nenhuma, "Add a phrase" faz o
+ * mesmo com uma em branco.
+ */
+function PhraseList() {
+  const reminders = useRemindersStore((s) => s.reminders);
+  const phrases = reminders.filter((r) => r.text.trim());
+  const edit = (id: string | null) => {
+    useAttentionStore.getState().setPanelOpen(false);
+    // Depois que o painel sai: o foco que ele devolve ao fechar não rouba o do editor.
+    window.setTimeout(() => usePhraseEditRequest.getState().ask(id), 400);
+  };
+
+  if (phrases.length === 0) {
+    return (
+      <div className="pt-2 pb-1">
+        <Button variant="ghost" size="sm" className="-ml-2" onClick={() => edit(null)}>
+          <Plus aria-hidden="true" />
+          Add a phrase
+        </Button>
+      </div>
+    );
+  }
+
+  // Cada frase é um item que se toca inteiro (o lápis vem colado ao texto, não na outra
+  // ponta), com o hover do próprio item; sem fio separando das abas.
+  return (
+    <div className="-mx-2 flex flex-col pt-2 pb-1">
+      {phrases.map((phrase) => (
+        <button
+          key={phrase.id}
+          type="button"
+          onClick={() => edit(phrase.id)}
+          className="group/phrase flex min-h-10 w-full items-center gap-2 rounded-ui-field px-2 text-left text-[0.875rem] text-ink-2 transition-colors hover:bg-[var(--fill-hover)] hover:text-ink"
+        >
+          <span className="min-w-0 truncate">{phrase.text}</span>
+          <Pencil
+            aria-hidden="true"
+            className="size-3.5 shrink-0 text-ink-3 opacity-0 transition-opacity group-hover/phrase:opacity-100 group-focus-visible/phrase:opacity-100 [@media(hover:none)]:opacity-100"
+          />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function SpaceTab({ focusName }: { focusName: boolean }) {
-  const phraseCount = useRemindersStore((s) => s.reminders.filter((r) => r.text.trim()).length);
   const space = useActiveSpace();
   const compact = useLayoutMode() !== "grid";
   const { setPanelOpen, setArranging } = useAttentionStore.getState();
@@ -131,7 +187,7 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
         <SectionTitle>Shown in this space</SectionTitle>
         <List>
           <div className="widget-group">
-            <Row control label={<span className="font-medium">Clock</span>}>
+            <Row control {...widgetName("clock")}>
               <Toggle
                 label="Show clock"
                 checked={w.clock.visible}
@@ -150,9 +206,9 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
           </div>
 
           <div className="widget-group">
-            <Row control label={<span className="font-medium">Pomodoro</span>}>
+            <Row control {...widgetName("pomodoro")}>
               <Toggle
-                label="Show pomodoro"
+                label="Show focus timer"
                 checked={w.pomodoro.visible}
                 onChange={(visible) => updateWidget(space.id, "pomodoro", { visible })}
               />
@@ -205,9 +261,9 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
           </div>
 
           <div className="widget-group">
-            <Row control label={<span className="font-medium">Breathing</span>}>
+            <Row control {...widgetName("breathing")}>
               <Toggle
-                label="Show breathing exercise"
+                label="Show breathing guide"
                 checked={w.breathing.visible}
                 onChange={(visible) => updateWidget(space.id, "breathing", { visible })}
               />
@@ -222,27 +278,18 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
                 onChange={(technique) => updateWidget(space.id, "breathing", { technique })}
                 options={breathingTechniques.map((t) => ({
                   value: t.id,
-                  label: t.id === "alternate-nostril" ? "Nostril" : t.id === "box" ? "Box" : t.name,
+                  label: t.short,
+                  detail: t.purpose,
                 }))}
               />
             </Nested>
           </div>
 
-          {/* As frases se editam na tela, onde aparecem: aqui só a escolha e a contagem. */}
+          {/* As frases se editam na tela, onde aparecem: aqui só a escolha. */}
           <div className="widget-group">
-            <Row
-              control
-              label={<span className="font-medium">Quote</span>}
-              hint={
-                w.quote.source === "quotes"
-                  ? undefined
-                  : phraseCount === 0
-                    ? "No phrases of yours yet"
-                    : `${phraseCount} ${phraseCount === 1 ? "phrase" : "phrases"} of yours`
-              }
-            >
+            <Row control {...widgetName("quote")}>
               <Toggle
-                label="Show quote"
+                label="Show inspiring quotes"
                 checked={w.quote.visible}
                 onChange={(visible) => updateWidget(space.id, "quote", { visible })}
               />
@@ -256,11 +303,18 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
                 value={w.quote.source}
                 onChange={(source) => updateWidget(space.id, "quote", { source })}
                 options={[
-                  { value: "quotes", label: "Quotes" },
-                  { value: "mine", label: "Mine" },
+                  { value: "quotes", label: "Daily quote" },
+                  { value: "mine", label: "My phrases" },
                   { value: "both", label: "Both" },
                 ]}
               />
+              <AnimatePresence initial={false}>
+                {w.quote.source !== "quotes" && (
+                  <Reveal key="phrases">
+                    <PhraseList />
+                  </Reveal>
+                )}
+              </AnimatePresence>
             </Nested>
           </div>
 
@@ -298,11 +352,7 @@ function NotifyRow() {
     <Row
       control
       label="Notification"
-      hint={
-        blocked
-          ? "Blocked in your browser's site settings"
-          : "In every space, when Nova isn't in view"
-      }
+      hint={blocked ? "Blocked in your browser's site settings" : undefined}
     >
       <Toggle
         label="Notify when a phase ends"
@@ -693,7 +743,7 @@ export function SettingsPanel() {
                 transition={calm}
               >
                 {header}
-                <div className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-6 pt-5 pb-8">
+                <div className="relative min-h-0 flex-1 [scrollbar-gutter:stable_both-edges] overflow-x-hidden overflow-y-auto px-6 pt-5 pb-8">
                   {body}
                 </div>
               </motion.div>

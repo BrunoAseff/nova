@@ -66,6 +66,15 @@ describe("spaces store", () => {
     expect(home?.widgets.pomodoro).toEqual(createDefaultSpaces()[0]?.widgets.pomodoro);
   });
 
+  it("reset volta o layout inicial, inclusive o que foi escondido", () => {
+    state().updateWidget("focus", "pomodoro", { visible: false, size: "s", place: { x: 0, y: 0 } });
+    state().updateWidget("focus", "breathing", { visible: true, technique: "4-7-8" });
+    state().resetLayout("focus");
+    const w = state().spaces.find((s) => s.id === "focus")?.widgets;
+    expect(w?.pomodoro).toMatchObject({ visible: true, size: "l", place: { x: 0.5, y: 0.5 } });
+    expect(w?.breathing).toMatchObject({ visible: false, technique: "4-7-8" });
+  });
+
   it("cada uso dos padrões é uma cópia independente", () => {
     const a = createDefaultSpaces();
     const b = createDefaultSpaces();

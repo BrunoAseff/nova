@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { useAttentionStore } from "@/stores/attention";
 import { usePomodoroStore } from "@/stores/pomodoro";
 import { useRemindersStore } from "@/stores/reminders";
+import { usePhraseEditRequest } from "./editRequest";
 import { PhraseEditor } from "./PhraseEditor";
 import { QUOTE_TEXT, QuoteFigure } from "./QuoteFigure";
 
@@ -99,6 +100,20 @@ export function Phrases({
     setNewId(withNew ? useRemindersStore.getState().addReminder("", "motivation") : null);
     setEditing(true);
   };
+
+  // Pedido do painel: abre o editor aqui, na frase escolhida (que passa a ser a da tela)
+  // ou numa nova em branco.
+  const request = usePhraseEditRequest((s) => s.request);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: atende só quando chega um pedido
+  useEffect(() => {
+    if (!request) return;
+    usePhraseEditRequest.getState().clear();
+    if (request.id === null) return openEditor(true);
+    const at = shown.findIndex((item) => item.id === request.id);
+    if (at >= 0) setIndex(at);
+    setNewId(request.id);
+    setEditing(true);
+  }, [request]);
 
   // Fechar o editor leva junto os lembretes que ficaram vazios.
   const setOpen = (open: boolean) => {

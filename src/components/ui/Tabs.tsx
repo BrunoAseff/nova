@@ -7,6 +7,8 @@ import { useRovingGroup } from "./useRovingGroup";
 export interface TabOption<T extends string> {
   value: T;
   label: string;
+  /** Segunda linha, menor: o pra quê da opção (ex.: "Sleep" no 4-7-8). */
+  detail?: string;
   icon?: ReactNode;
 }
 
@@ -64,6 +66,7 @@ export function Tabs<T extends string>({
     observer.observe(container);
     return () => observer.disconnect();
   }, [value, x, width]);
+  const detailed = options.some((o) => o.detail);
   const roving = useRovingGroup(
     options.map((o) => o.value),
     value,
@@ -99,6 +102,7 @@ export function Tabs<T extends string>({
             className={cn(
               "relative flex items-center justify-center gap-2 rounded-ui-control font-medium whitespace-nowrap transition-colors duration-200 focus-visible:z-10",
               size === "md" ? "h-9 px-4 text-sm" : "h-7 px-3 text-[0.8125rem]",
+              detailed && "h-auto min-h-11 py-1.5",
               full && "flex-1",
               // A tinta sobre o indicador: na Étude o indicador é tinta cheia e o texto, papel.
               selected ? "text-[var(--fill-selected-ink,var(--ink))]" : "text-ink-2 hover:text-ink",
@@ -106,7 +110,16 @@ export function Tabs<T extends string>({
           >
             <span className="relative flex items-center gap-2 [&_svg]:size-4">
               {option.icon}
-              {option.label}
+              {option.detail ? (
+                <span className="flex flex-col items-center leading-tight">
+                  {option.label}
+                  <span className="tab-detail text-[0.6875rem] font-normal opacity-70">
+                    {option.detail}
+                  </span>
+                </span>
+              ) : (
+                option.label
+              )}
             </span>
           </button>
         );

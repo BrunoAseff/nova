@@ -1,5 +1,8 @@
+import { EyeOff } from "lucide-react";
 import { animate, type MotionValue, motion } from "motion/react";
 import { type KeyboardEvent, type PointerEvent, type RefObject, useRef, useState } from "react";
+import { Tooltip } from "@/components/arc/tooltip/tooltip";
+import { Button } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
 import {
   PLACED_WIDGET_LABEL,
@@ -35,7 +38,9 @@ const same = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 /**
  * A alça de um widget no modo de arranjar: um contorno por cima dele que se arrasta (o
  * widget segue o cursor e, ao soltar, prende na grade, no lugar livre mais próximo) ou
- * se move pelas setas (Shift anda três casas). Em cima, os tamanhos S/M/L.
+ * se move pelas setas (Shift anda três casas). Em cima, os tamanhos S/M/L e "esconder"
+ * (tira o widget da tela sem abrir o painel; volta pelo painel). Sem o nome: o widget
+ * está ali, à vista.
  */
 export function ArrangeHandle({
   id,
@@ -49,6 +54,7 @@ export function ArrangeHandle({
   onGhost,
   onPlace,
   onSize,
+  onHide,
 }: {
   id: PlacedWidget;
   place: Place;
@@ -61,6 +67,7 @@ export function ArrangeHandle({
   onGhost: (ghost: Ghost | null) => void;
   onPlace: (place: Place) => void;
   onSize: (size: WidgetSize) => void;
+  onHide: () => void;
 }) {
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{
@@ -201,7 +208,7 @@ export function ArrangeHandle({
       >
         <div
           className={cn(
-            "glass fade flex items-center gap-2 rounded-ui-control py-1 pr-1 pl-3 [transition:--self-fade_200ms]",
+            "glass fade flex items-center gap-1 rounded-ui-control p-1 [transition:--self-fade_200ms]",
             dragging
               ? "[--self-fade:0]"
               : // Foco de teclado, não de clique: clicar num tamanho deixava o foco ali e os
@@ -209,7 +216,6 @@ export function ArrangeHandle({
                 "[--self-fade:0] group-hover/handle:[--self-fade:1] group-has-[:focus-visible]/handle:[--self-fade:1]",
           )}
         >
-          <span className="text-[0.75rem] font-medium text-ink-2">{label}</span>
           <Tabs
             label={`${label} size`}
             size="sm"
@@ -217,6 +223,11 @@ export function ArrangeHandle({
             onChange={onSize}
             options={SIZE_OPTIONS}
           />
+          <Tooltip content="Hide">
+            <Button variant="ghost" size="sm" icon aria-label={`Hide ${label}`} onClick={onHide}>
+              <EyeOff />
+            </Button>
+          </Tooltip>
         </div>
       </div>
     </motion.div>

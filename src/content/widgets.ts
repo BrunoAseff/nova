@@ -15,11 +15,12 @@ export type WidgetId = (typeof widgetIds)[number];
 export const placedWidgets = ["clock", "pomodoro", "breathing", "quote"] as const;
 export type PlacedWidget = (typeof placedWidgets)[number];
 
+/** O nome de cada widget, igual no painel e no modo de arranjar: diz o que ele é. */
 export const PLACED_WIDGET_LABEL: Record<PlacedWidget, string> = {
   clock: "Clock",
-  pomodoro: "Pomodoro",
-  breathing: "Breathing",
-  quote: "Quote",
+  pomodoro: "Focus timer",
+  breathing: "Breathing guide",
+  quote: "Inspiring quotes",
 };
 
 /**

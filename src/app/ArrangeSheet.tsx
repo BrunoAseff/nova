@@ -1,4 +1,4 @@
-import { GripVertical } from "lucide-react";
+import { EyeOff, GripVertical } from "lucide-react";
 import { Reorder, useDragControls } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
@@ -23,7 +23,7 @@ export function ArrangeSheet() {
   const arranging = useAttentionStore((s) => s.arranging);
   const setArranging = useAttentionStore((s) => s.setArranging);
   const space = useActiveSpace();
-  const { setCompactOrder, setCompactSize, resetLayout } = useSpacesStore.getState();
+  const { setCompactOrder, setCompactSize, resetLayout, updateWidget } = useSpacesStore.getState();
   const order = compactOrder(space);
 
   return (
@@ -49,6 +49,7 @@ export function ArrangeSheet() {
                 id={id}
                 size={compactSize(space, id)}
                 onSize={(size) => setCompactSize(space.id, id, size)}
+                onHide={() => updateWidget(space.id, id, { visible: false })}
               />
             ))}
           </Reorder.Group>
@@ -70,10 +71,12 @@ function Item({
   id,
   size,
   onSize,
+  onHide,
 }: {
   id: PlacedWidget;
   size: WidgetSize;
   onSize: (size: WidgetSize) => void;
+  onHide: () => void;
 }) {
   const drag = useDragControls();
   const label = PLACED_WIDGET_LABEL[id];
@@ -101,6 +104,9 @@ function Item({
         onChange={onSize}
         options={SIZE_OPTIONS}
       />
+      <Button variant="ghost" size="sm" icon aria-label={`Hide ${label}`} onClick={onHide}>
+        <EyeOff />
+      </Button>
     </Reorder.Item>
   );
 }

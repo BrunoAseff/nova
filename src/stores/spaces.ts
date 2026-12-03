@@ -266,7 +266,10 @@ interface SpacesState extends Persisted {
   deleteSpace: (id: string) => void;
   moveSpace: (id: string, toIndex: number) => void;
   updateWidget: <K extends WidgetKey>(id: string, widget: K, patch: Partial<Widgets[K]>) => void;
-  /** Volta lugar e tamanho dos widgets do espaço ao layout inicial (o resto fica). */
+  /**
+   * Volta o layout do espaço ao inicial: quais widgets aparecem (os escondidos voltam),
+   * lugar e tamanho. As opções de cada um (técnica, alarme...) ficam.
+   */
   resetLayout: (id: string) => void;
   /** Ordem dos widgets na coluna do celular. */
   setCompactOrder: (id: string, order: PlacedWidget[]) => void;
@@ -342,8 +345,8 @@ export const useSpacesStore = create<SpacesState>()(
               createDefaultSpaces().find((d) => d.id === id)?.widgets ?? defaultWidgets();
             const widgets = { ...sp.widgets };
             for (const key of placedWidgets) {
-              const { place, size } = initial[key];
-              widgets[key] = { ...widgets[key], place, size } as never;
+              const { visible, place, size } = initial[key];
+              widgets[key] = { ...widgets[key], visible, place, size } as never;
             }
             return { ...sp, widgets, compact: { order: [], sizes: {} } };
           }),

@@ -91,7 +91,9 @@ export function Sheet({
                     </Dialog.Title>
                   )}
                 </div>
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+                <div className="min-h-0 flex-1 [scrollbar-gutter:stable_both-edges] overflow-y-auto overscroll-contain">
+                  {children}
+                </div>
               </motion.div>
             </Dialog.Content>
           </Dialog.Portal>

@@ -339,6 +339,7 @@ function Area({ space }: { space: Space }) {
                       onGhost={setGhost}
                       onPlace={(next) => updateWidget(space.id, id, { place: next })}
                       onSize={(next) => updateWidget(space.id, id, { size: next })}
+                      onHide={() => updateWidget(space.id, id, { visible: false })}
                     />
                   )}
                 </AnimatePresence>
