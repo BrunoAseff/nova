@@ -1,0 +1,20 @@
+{
+  "name": "Nova",
+  "short_name": "Nova",
+  "description": "A calm, customizable space to focus, relax, or just take a break.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#16151c",
+  "theme_color": "#16151c",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
