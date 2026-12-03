@@ -12,7 +12,6 @@ import { Breathing } from "@/features/breathing/Breathing";
 import { Clock } from "@/features/clock/Clock";
 import { Pomodoro } from "@/features/pomodoro/Pomodoro";
 import { Quote } from "@/features/quote/Quote";
-import { Reminders } from "@/features/reminders/Reminders";
 import { calm, duration, ease, glide } from "@/lib/motion";
 import { useLayoutMode } from "@/lib/useLayoutMode";
 import { cn } from "@/lib/utils";
@@ -232,8 +231,6 @@ function Area({ space }: { space: Space }) {
         return <Breathing technique={widgets.breathing.technique} />;
       case "quote":
         return <Quote align={align} />;
-      case "reminders":
-        return <Reminders align={align} />;
     }
   };
 

@@ -76,7 +76,7 @@ describe("spaces store", () => {
   it("salva no localStorage com prefixo e versão", () => {
     state().renameSpace("home", "Casa");
     const saved = JSON.parse(localStorage.getItem("nova:spaces") ?? "{}");
-    expect(saved.version).toBe(3);
+    expect(saved.version).toBe(4);
     expect(saved.state.spaces[0].name).toBe("Casa");
     expect(saved.state.activeSpaceId).toBe("focus");
   });
@@ -108,6 +108,46 @@ describe("spaces store: reidratação", () => {
     expect(s.spaces[0]?.widgets.quote.place).toEqual({ x: 1, y: 1 });
     expect(s.spaces[0]?.widgets.quote.size).toBe("m");
     expect("position" in (s.spaces[0]?.widgets.quote ?? {})).toBe(false);
+  });
+
+  it("v3 → v4: os lembretes viram frases dentro da citação", async () => {
+    const quote = (visible: boolean, x: number) => ({ visible, place: { x, y: 1 }, size: "s" });
+    const reminders = (visible: boolean) => ({ visible, place: { x: 0, y: 0 }, size: "l" });
+    const v3 = [
+      // Só os lembretes: a citação assume o lugar e o tamanho deles, com as frases.
+      {
+        id: "a",
+        widgets: { quote: quote(false, 1), reminders: reminders(true) },
+        compact: { order: ["reminders", "clock"], sizes: { reminders: "l" } },
+      },
+      // Os dois: a citação fica onde estava e alterna.
+      { id: "b", widgets: { quote: quote(true, 1), reminders: reminders(true) } },
+      // Lembretes desligados: nada muda.
+      {
+        id: "c",
+        widgets: { quote: quote(true, 1), reminders: reminders(false) },
+        compact: { order: ["quote", "reminders"], sizes: {} },
+      },
+    ];
+
+    const s = await hydrate({ spaces: v3, activeSpaceId: "a" }, 3);
+    const [a, b, c] = s.spaces;
+
+    expect(a?.widgets.quote).toMatchObject({
+      visible: true,
+      source: "mine",
+      place: { x: 0, y: 0 },
+      size: "l",
+    });
+    expect(a?.compact).toEqual({ order: ["quote", "clock"], sizes: { quote: "l" } });
+    expect(b?.widgets.quote).toMatchObject({
+      visible: true,
+      source: "both",
+      place: { x: 1, y: 1 },
+    });
+    expect(c?.widgets.quote.source).toBe("quotes");
+    expect(c?.compact.order).toEqual(["quote"]);
+    expect("reminders" in (a?.widgets ?? {})).toBe(false);
   });
 
   it("campo inválido cai no padrão só daquele campo", async () => {

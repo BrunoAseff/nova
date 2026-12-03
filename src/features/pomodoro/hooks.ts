@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
 import { playAlarm } from "@/lib/audio/alarm";
+import { notifyPhaseEnd } from "@/lib/notify";
 import { usePomodoroStore } from "@/stores/pomodoro";
+import { usePreferencesStore } from "@/stores/preferences";
 import { selectActiveSpace, useSpacesStore } from "@/stores/spaces";
-import { remainingMs } from "./machine";
+import { type Phase, remainingMs } from "./machine";
 
-function onFinished() {
-  const { alarm } = selectActiveSpace(useSpacesStore.getState()).widgets.pomodoro;
+function onFinished(finished: Phase[]) {
+  const { alarm, autoStart } = selectActiveSpace(useSpacesStore.getState()).widgets.pomodoro;
   if (alarm.enabled) void playAlarm(alarm.soundId, alarm.repeat);
+  const last = finished.at(-1);
+  const { session } = usePomodoroStore.getState();
+  if (last && session.status !== "idle" && usePreferencesStore.getState().notifyPhaseEnd) {
+    notifyPhaseEnd(last, session.phase, autoStart);
+  }
 }
 
 /**
@@ -20,7 +27,8 @@ export function usePomodoroScheduler() {
 
   useEffect(() => {
     const check = () => {
-      if (sync().length > 0) onFinished();
+      const finished = sync();
+      if (finished.length > 0) onFinished(finished);
     };
 
     check();

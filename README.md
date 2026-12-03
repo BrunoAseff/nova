@@ -21,19 +21,19 @@
   <img src="docs/readme/hero.webp" alt="Nova's Home space: a large clock and a quote over a warm bedroom lit by a bedside lamp" />
 </p>
 
-Nova turns a browser tab into a quiet room. Pick a scene, start a focus session, put on the sound of rain or a crackling fireplace, and leave it running on a second screen while you study or work. Everything you need to stay in the zone sits on one screen, with nothing to install and nothing to sign up for.
+Nova turns a browser tab into a quiet room. Pick a scene, start a focus session, put on the sound of rain or a crackling fireplace, and leave it running on a second screen while you study or work. Everything you need to stay in the zone sits on one screen, with nothing you have to install and nothing to sign up for.
 
 ## Why Nova
 
-- **Made to stay open.** Nova is meant to live on a second monitor, a laptop beside you, or a tablet on the desk. It looks good from across the room and stays out of the way.
+- **Made to stay open.** Nova is meant to live on a second monitor, a laptop beside you, or a tablet on the desk. Hide the controls and it goes full screen, keeps the screen awake, and looks good from across the room.
 - **Calm by design.** No feeds, no badges, no streaks. Soft materials, slow motion and hand-picked photos instead of dashboards.
-- **Yours from the first second.** No account and no setup. Your spaces, reminders and preferences are saved in your browser, and nothing about you is sent to a server.
+- **Yours from the first second.** No account and no setup. Your spaces, phrases and preferences are saved in your browser, and nothing about you is sent to a server.
 
 ## What's inside
 
 ### Focus sessions that keep time
 
-A pomodoro timer built on the clock, not on ticks. It stays exact in a background tab and picks up where it left off after a reload. Name what you're working on, set the focus length, let the next phase start on its own if you like, and choose how the end of a session sounds: eight alarms, from a soft bell to a gong, played once, twice or three times.
+A pomodoro timer built on the clock, not on ticks. It stays exact in a background tab and picks up where it left off after a reload. Name what you're working on, set the focus length, let the next phase start on its own if you like, and choose how the end of a session sounds: eight alarms, from a soft bell to a gong, played once, twice or three times. Working in another window? Nova can send a quiet notification when a phase ends.
 
 ### Sounds that never cut
 
@@ -47,16 +47,16 @@ When you need a pause, a breathing orb paces you through **Box breathing**, **4�
   <img src="docs/readme/breathing.webp" alt="The breathing exercise in the Nocturne atmosphere, over a cherry blossom canal" />
 </p>
 
-### A clock, a quote, a note to yourself
+### A clock and words to keep in mind
 
-A big, readable clock (12 or 24 hours) with the date, a short quote to settle the mood, and reminders you write yourself: gratitude, motivation, affirmations, challenges, dreams or mindset notes, always in sight.
+A big, readable clock (12 or 24 hours) with the date, and a short quote to settle the mood. Prefer your own words? Write phrases of gratitude, motivation, affirmation or mindset, and the quote shows yours, or alternates them with the quote of the day.
 
 ### Spaces for every mood
 
 Nova starts with three spaces: **Home**, **Focus** and **Relax**. Each one has its own scene, its own widgets and its own layout. Create more, pick from 44 photographs (libraries, cabins under the aurora, rainy Kyoto, cafés at night…), and arrange the widgets anywhere on the screen in three sizes.
 
 <p align="center">
-  <img src="docs/readme/settings.webp" alt="The settings panel open over the Focus space, with background choices and pomodoro options" />
+  <img src="docs/readme/settings.webp" alt="The settings panel open over the Focus space: background choices, then each widget with its own options" />
 </p>
 
 ## Three atmospheres
@@ -76,6 +76,10 @@ The same space can feel completely different. An atmosphere changes the typograp
   </tr>
 </table>
 
+## Take it anywhere
+
+Nova installs like an app on your computer, phone or tablet (use your browser's **Install** or **Add to Home Screen**), opens without the browser bar, and keeps working offline after your first visit.
+
 ## Keyboard shortcuts
 
 | Key       | Action                                   |
@@ -84,6 +88,7 @@ The same space can feel completely different. An atmosphere changes the typograp
 | `M`       | Play or pause the ambient sound          |
 | `1` – `8` | Jump to a space                          |
 | `E`       | Arrange the widgets (`Esc` to finish)    |
+| `F`       | Hide the controls and go full screen     |
 | `,`       | Open settings                            |
 
 ## Credits

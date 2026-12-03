@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { exitImmersive, toggleImmersive } from "@/lib/immersive";
 import { useAmbientStore } from "@/stores/ambient";
 import { useAttentionStore } from "@/stores/attention";
 import { usePomodoroStore } from "@/stores/pomodoro";
@@ -26,6 +27,14 @@ export function useShortcuts() {
       const attention = useAttentionStore.getState();
       if (event.key === "Escape" && attention.arranging) {
         attention.setArranging(false);
+        return;
+      }
+      if (event.key === "Escape" && attention.immersive) {
+        exitImmersive();
+        return;
+      }
+      if (event.key.toLowerCase() === "f") {
+        toggleImmersive();
         return;
       }
       if (event.key.toLowerCase() === "e") {

@@ -18,6 +18,7 @@ import { alarmSounds } from "@/content/sounds";
 import { spaceIcons } from "@/content/space-icons";
 import { previewAlarm } from "@/lib/audio/alarm";
 import { calm, duration, ease } from "@/lib/motion";
+import { askForNotifications, notificationsBlocked, notificationsSupported } from "@/lib/notify";
 import { useLayoutMode } from "@/lib/useLayoutMode";
 import { cn } from "@/lib/utils";
 import { useAttentionStore } from "@/stores/attention";
@@ -29,13 +30,18 @@ import { BackgroundPicker } from "./BackgroundPicker";
 
 type Tab = "space" | "spaces" | "look";
 
-/** Linha que só existe quando a de cima está ligada: entra e sai abrindo espaço, sem pular. */
+/**
+ * Opções que só existem quando a linha de cima está ligada: entram e saem abrindo espaço,
+ * sem pular. Dentro de um widget, ficam no bloco dele (ver `.widget-group`).
+ */
 function Nested({ show, children }: { show: boolean; children: ReactNode }) {
   return (
     <AnimatePresence initial={false}>
       {show && (
         <Reveal>
-          <div className="nested flex flex-col pb-3">{children}</div>
+          <div className="nested-wrap pb-3">
+            <div className="nested flex flex-col">{children}</div>
+          </div>
         </Reveal>
       )}
     </AnimatePresence>
@@ -43,7 +49,7 @@ function Nested({ show, children }: { show: boolean; children: ReactNode }) {
 }
 
 function SpaceTab({ focusName }: { focusName: boolean }) {
-  const reminderCount = useRemindersStore((s) => s.reminders.filter((r) => r.text.trim()).length);
+  const phraseCount = useRemindersStore((s) => s.reminders.filter((r) => r.text.trim()).length);
   const space = useActiveSpace();
   const compact = useLayoutMode() !== "grid";
   const { setPanelOpen, setArranging } = useAttentionStore.getState();
@@ -124,8 +130,8 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
       <div>
         <SectionTitle>Shown in this space</SectionTitle>
         <List>
-          <div>
-            <Row control label="Clock">
+          <div className="widget-group">
+            <Row control label={<span className="font-medium">Clock</span>}>
               <Toggle
                 label="Show clock"
                 checked={w.clock.visible}
@@ -143,8 +149,8 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
             </Nested>
           </div>
 
-          <div>
-            <Row control label="Pomodoro">
+          <div className="widget-group">
+            <Row control label={<span className="font-medium">Pomodoro</span>}>
               <Toggle
                 label="Show pomodoro"
                 checked={w.pomodoro.visible}
@@ -194,11 +200,12 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
               <Nested show={w.pomodoro.alarm.enabled}>
                 <AlarmPicker spaceId={space.id} />
               </Nested>
+              <NotifyRow />
             </Nested>
           </div>
 
-          <div>
-            <Row control label="Breathing">
+          <div className="widget-group">
+            <Row control label={<span className="font-medium">Breathing</span>}>
               <Toggle
                 label="Show breathing exercise"
                 checked={w.breathing.visible}
@@ -221,31 +228,41 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
             </Nested>
           </div>
 
-          <Row control label="Quote">
-            <Toggle
-              label="Show quote"
-              checked={w.quote.visible}
-              onChange={(visible) => updateWidget(space.id, "quote", { visible })}
-            />
-          </Row>
-
-          {/* Só a contagem: os lembretes se editam na tela, onde aparecem (como a citação,
-              o painel só liga e desliga). */}
-          <Row
-            control
-            label="Reminders"
-            hint={
-              reminderCount === 0
-                ? "None yet"
-                : `${reminderCount} ${reminderCount === 1 ? "reminder" : "reminders"}`
-            }
-          >
-            <Toggle
-              label="Show reminders"
-              checked={w.reminders.visible}
-              onChange={(visible) => updateWidget(space.id, "reminders", { visible })}
-            />
-          </Row>
+          {/* As frases se editam na tela, onde aparecem: aqui só a escolha e a contagem. */}
+          <div className="widget-group">
+            <Row
+              control
+              label={<span className="font-medium">Quote</span>}
+              hint={
+                w.quote.source === "quotes"
+                  ? undefined
+                  : phraseCount === 0
+                    ? "No phrases of yours yet"
+                    : `${phraseCount} ${phraseCount === 1 ? "phrase" : "phrases"} of yours`
+              }
+            >
+              <Toggle
+                label="Show quote"
+                checked={w.quote.visible}
+                onChange={(visible) => updateWidget(space.id, "quote", { visible })}
+              />
+            </Row>
+            <Nested show={w.quote.visible}>
+              <Tabs
+                label="What the quote shows"
+                size="sm"
+                full
+                className="choice-tabs"
+                value={w.quote.source}
+                onChange={(source) => updateWidget(space.id, "quote", { source })}
+                options={[
+                  { value: "quotes", label: "Quotes" },
+                  { value: "mine", label: "Mine" },
+                  { value: "both", label: "Both" },
+                ]}
+              />
+            </Nested>
+          </div>
 
           {/* No celular, "arrumar" sai do dock e fica aqui: a ordem e o tamanho na coluna. */}
           {compact && (
@@ -268,6 +285,39 @@ function SpaceTab({ focusName }: { focusName: boolean }) {
 }
 
 /** Som do alarme (com prévia ao escolher) e quantas vezes toca. */
+/**
+ * Notificação no fim de cada fase. Vale para todos os espaços (é do navegador, não do
+ * espaço). Ligar pede a permissão na hora; se o navegador bloqueou, diz onde destravar.
+ */
+function NotifyRow() {
+  const enabled = usePreferencesStore((s) => s.notifyPhaseEnd);
+  const setEnabled = usePreferencesStore((s) => s.setNotifyPhaseEnd);
+  const [blocked, setBlocked] = useState(notificationsBlocked);
+  if (!notificationsSupported()) return null;
+  return (
+    <Row
+      control
+      label="Notification"
+      hint={
+        blocked
+          ? "Blocked in your browser's site settings"
+          : "In every space, when Nova isn't in view"
+      }
+    >
+      <Toggle
+        label="Notify when a phase ends"
+        checked={enabled && !blocked}
+        onChange={async (on) => {
+          if (!on) return setEnabled(false);
+          const allowed = await askForNotifications();
+          setBlocked(notificationsBlocked());
+          setEnabled(allowed);
+        }}
+      />
+    </Row>
+  );
+}
+
 function AlarmPicker({ spaceId }: { spaceId: string }) {
   const alarm = useActiveSpace().widgets.pomodoro.alarm;
   const { updateWidget } = useSpacesStore.getState();

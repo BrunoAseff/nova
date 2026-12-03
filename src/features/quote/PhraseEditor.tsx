@@ -15,13 +15,13 @@ import {
 } from "@/stores/reminders";
 
 /**
- * Lista editável dos lembretes, no popover do próprio widget. Cada linha é o texto
- * (editado no lugar) com o tipo embaixo; os tipos abrem na linha em que se está
+ * Lista editável das frases da pessoa (no código, os "lembretes"), no popover da
+ * citação. Cada linha é o texto (editado no lugar) com o tipo embaixo; os tipos abrem na linha em que se está
  * mexendo. Ela só fecha quando outra abre (ou com Enter), nunca no blur: assim nada
  * pula de lugar debaixo do cursor no meio de um clique. Lembretes vazios saem quando o
  * popover fecha.
  */
-export function ReminderEditor({
+export function PhraseEditor({
   initialFocusId,
   heading = true,
 }: {
@@ -71,8 +71,8 @@ export function ReminderEditor({
     <div data-keep-awake className="flex flex-col">
       {heading && (
         <div className="flex items-baseline justify-between px-1 pt-1 pb-2">
-          <h2 className="popover-title text-[0.9375rem] font-medium text-ink">Reminders</h2>
-          <span className="text-[0.8125rem] text-ink-3">One at a time, on the screen</span>
+          <h2 className="popover-title text-[0.9375rem] font-medium text-ink">Your phrases</h2>
+          <span className="text-[0.8125rem] text-ink-3">Shown one at a time</span>
         </div>
       )}
 
@@ -110,7 +110,7 @@ export function ReminderEditor({
           disabled={reminders.length >= MAX_REMINDERS}
         >
           <Plus aria-hidden="true" />
-          New reminder
+          New phrase
         </Button>
       </div>
     </div>
@@ -152,7 +152,7 @@ function ReminderRow({
           rows={1}
           maxLength={MAX_REMINDER_LENGTH}
           placeholder="Something to keep in mind"
-          aria-label="Reminder"
+          aria-label="Phrase"
           onChange={(event) => updateReminder(reminder.id, { text: event.target.value })}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey) {
@@ -178,7 +178,7 @@ function ReminderRow({
             <Reveal key="types">
               <div
                 role="radiogroup"
-                aria-label="Reminder type"
+                aria-label="Phrase type"
                 className="flex flex-wrap gap-1 px-1 pt-1.5 pb-0.5"
               >
                 {reminderTypes.map((type) => {
@@ -213,7 +213,7 @@ function ReminderRow({
         variant="ghost"
         icon
         size="sm"
-        aria-label="Delete reminder"
+        aria-label="Delete phrase"
         confirmLabel="Delete"
         className="mt-0.5 opacity-0 transition-opacity duration-200 group-hover/row:opacity-100 focus-visible:opacity-100 data-[asking=true]:opacity-100 [@media(hover:none)]:opacity-100"
         onConfirm={() => removeReminder(reminder.id)}

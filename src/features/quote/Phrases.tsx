@@ -5,20 +5,19 @@ import { forwardRef, useEffect, useRef, useState } from "react";
 import { Popover, PopoverContent } from "@/components/arc/popover/popover";
 import { Tooltip } from "@/components/arc/tooltip/tooltip";
 import { AutoHeight } from "@/components/ui/AutoHeight";
-import { Reveal } from "@/components/ui/Reveal";
 import { Sheet } from "@/components/ui/Sheet";
 import { REMINDER_TYPE_LABEL } from "@/content/reminders";
 import { blurOf, duration, ease } from "@/lib/motion";
 import { useSceneTone } from "@/lib/sceneTone";
 import { useLayoutMode, useTouch } from "@/lib/useLayoutMode";
 import { cn } from "@/lib/utils";
-import { sized } from "@/lib/widgetSize";
 import { useAttentionStore } from "@/stores/attention";
 import { usePomodoroStore } from "@/stores/pomodoro";
 import { useRemindersStore } from "@/stores/reminders";
-import { ReminderEditor } from "./ReminderEditor";
+import { PhraseEditor } from "./PhraseEditor";
+import { QUOTE_TEXT, QuoteFigure } from "./QuoteFigure";
 
-/** Sem pomodoro mudando de fase, o lembrete troca sozinho a cada 10 minutos. */
+/** Sem pomodoro mudando de fase, a frase troca sozinha a cada 10 minutos. */
 const ROTATE_EVERY_MS = 10 * 60 * 1000;
 
 /** Botões que só aparecem no hover: a opacidade é a do próprio vidro (`--self-fade`). */
@@ -47,14 +46,22 @@ const SceneButton = forwardRef<HTMLButtonElement, HTMLMotionProps<"button">>(fun
 });
 
 /**
- * L1 · Ambiente. Uma frase sua por vez, direto na cena, como a citação: é algo para ter
- * em mente, nunca um alerta. Troca devagar a cada fase do pomodoro (ou a cada 10 min).
- * No hover aparecem "próximo" e "editar"; editar abre a lista ali mesmo, sem ir às
- * configurações.
+ * As frases da própria pessoa, dentro da citação: uma por vez, direto na cena. É algo
+ * para ter em mente, nunca um alerta. Troca devagar a cada fase do pomodoro (ou a cada
+ * 10 min), e com `withQuote` a citação do dia entra na roda. No hover aparecem "próxima"
+ * e "editar"; editar abre a lista ali mesmo, sem ir às configurações.
  */
-const TEXT = { fontSize: sized("1rem", "1.1875rem", "1.5rem") };
 
-export function Reminders({ align }: { align: "start" | "end" | "center" }) {
+/** A citação do dia como mais um item da roda (modo "both"). */
+const QUOTE_ITEM = { id: "quote-of-the-day", kind: "quote" } as const;
+
+export function Phrases({
+  align,
+  withQuote,
+}: {
+  align: "start" | "end" | "center";
+  withQuote: boolean;
+}) {
   const reminders = useRemindersStore((s) => s.reminders);
   const resting = useAttentionStore((s) => s.attention === "rest");
   const phaseKey = usePomodoroStore((s) =>
@@ -69,7 +76,8 @@ export function Reminders({ align }: { align: "start" | "end" | "center" }) {
   const compact = useLayoutMode() !== "grid";
   const touch = useTouch();
 
-  const shown = reminders.filter((r) => r.text.trim());
+  const phrases = reminders.filter((r) => r.text.trim());
+  const shown = withQuote ? [QUOTE_ITEM, ...phrases] : phrases;
   const current = shown.length > 0 ? shown[index % shown.length] : undefined;
   const next = () => setIndex((i) => i + 1);
 
@@ -112,10 +120,8 @@ export function Reminders({ align }: { align: "start" | "end" | "center" }) {
   const widget = (
     <div
       ref={container}
-      className={cn(
-        "group/reminders flex max-w-[min(var(--fit,100vw),24rem)] flex-col",
-        alignClass,
-      )}
+      className={cn("group/reminders relative flex flex-col", alignClass)}
+      style={{ maxWidth: withQuote ? QUOTE_TEXT.maxWidth : "min(var(--fit, 100vw), 24rem)" }}
       data-keep-awake
     >
       {/* O que sai deixa o fluxo (popLayout) e esmaece no lugar; a altura vai da frase
@@ -134,7 +140,17 @@ export function Reminders({ align }: { align: "start" | "end" | "center" }) {
             mode="popLayout"
             anchorX={align === "end" ? "right" : "left"}
           >
-            {current ? (
+            {current && "kind" in current ? (
+              <motion.div
+                key={current.id}
+                initial={{ opacity: 0, y: 6, filter: blurOf(1.5) }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -6, filter: blurOf(1.5) }}
+                transition={{ duration: duration.calm, ease: ease.out }}
+              >
+                <QuoteFigure align={align} />
+              </motion.div>
+            ) : current ? (
               <motion.figure
                 key={current.id}
                 className={cn("reminder flex flex-col", alignClass)}
@@ -148,7 +164,7 @@ export function Reminders({ align }: { align: "start" | "end" | "center" }) {
                 </figcaption>
                 <p
                   className="fade mt-1.5 font-display leading-snug tracking-[-0.005em] text-balance"
-                  style={TEXT}
+                  style={{ fontSize: QUOTE_TEXT.fontSize }}
                 >
                   {current.text}
                 </p>
@@ -165,46 +181,55 @@ export function Reminders({ align }: { align: "start" | "end" | "center" }) {
                 onClick={() => (editing ? setOpen(false) : openEditor(true))}
               >
                 <Plus aria-hidden="true" />
-                Add a reminder
+                Add a phrase
               </SceneButton>
             )}
           </AnimatePresence>
         </div>
       </AutoHeight>
 
-      {/* Os botões entram e saem abrindo espaço: sem isso, o primeiro lembrete (ou o
-              último apagado) fazia o widget, e o popover ancorado nele, pular 44px. */}
+      {/* Os botões ficam fora do fluxo, logo abaixo do texto: aparecer ou sumir nunca
+          muda a altura do widget. Preso pela borda de baixo, ele subiria 44px a cada vez
+          (e ao trocar a citação do dia pelas frases). */}
       <AnimatePresence initial={false}>
         {current && (
-          <Reveal key="actions" clip={false}>
-            <div className="flex gap-1.5 pt-3">
-              {shown.length > 1 && (
-                <Tooltip content="Next reminder">
-                  <SceneButton
-                    className={cn(
-                      "w-8",
-                      REVEAL,
-                      showActions ? "[--self-fade:1]" : "[--self-fade:0]",
-                    )}
-                    aria-label="Next reminder"
-                    onClick={next}
-                  >
-                    <ArrowRight aria-hidden="true" />
-                  </SceneButton>
-                </Tooltip>
-              )}
-              <Tooltip content="Edit reminders">
+          <motion.div
+            key="actions"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: duration.calm, ease: ease.out }}
+            className={cn(
+              "absolute top-full flex gap-1.5 pt-3",
+              align === "end"
+                ? "right-0"
+                : align === "center"
+                  ? "left-1/2 -translate-x-1/2"
+                  : "left-0",
+            )}
+          >
+            {shown.length > 1 && (
+              <Tooltip content="Next">
                 <SceneButton
                   className={cn("w-8", REVEAL, showActions ? "[--self-fade:1]" : "[--self-fade:0]")}
-                  aria-label="Edit reminders"
-                  aria-expanded={editing}
-                  onClick={() => (editing ? setOpen(false) : openEditor(false))}
+                  aria-label="Next phrase"
+                  onClick={next}
                 >
-                  <Pencil aria-hidden="true" />
+                  <ArrowRight aria-hidden="true" />
                 </SceneButton>
               </Tooltip>
-            </div>
-          </Reveal>
+            )}
+            <Tooltip content="Your phrases">
+              <SceneButton
+                className={cn("w-8", REVEAL, showActions ? "[--self-fade:1]" : "[--self-fade:0]")}
+                aria-label="Edit your phrases"
+                aria-expanded={editing}
+                onClick={() => (editing ? setOpen(false) : openEditor(false))}
+              >
+                <Pencil aria-hidden="true" />
+              </SceneButton>
+            </Tooltip>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
@@ -215,9 +240,9 @@ export function Reminders({ align }: { align: "start" | "end" | "center" }) {
     return (
       <>
         {widget}
-        <Sheet open={editing} onOpenChange={setOpen} title="Reminders">
+        <Sheet open={editing} onOpenChange={setOpen} title="Your phrases">
           <div className="px-4 pb-6">
-            <ReminderEditor initialFocusId={newId} heading={false} />
+            <PhraseEditor initialFocusId={newId} heading={false} />
           </div>
         </Sheet>
       </>
@@ -231,7 +256,8 @@ export function Reminders({ align }: { align: "start" | "end" | "center" }) {
       <PopoverContent
         side="bottom"
         align={align === "end" ? "end" : align === "center" ? "center" : "start"}
-        sideOffset={10}
+        // Abaixo dos botões, que ficam fora da caixa do widget.
+        sideOffset={current ? 54 : 10}
         className="w-[23rem] !max-w-[calc(100vw-20px)] !p-3"
         onOpenAutoFocus={(event) => event.preventDefault()}
         // Os botões do próprio lembrete abrem e fecham: clicar neles não conta como "fora".
@@ -239,7 +265,7 @@ export function Reminders({ align }: { align: "start" | "end" | "center" }) {
           if (container.current?.contains(event.target as Node)) event.preventDefault();
         }}
       >
-        <ReminderEditor initialFocusId={newId} />
+        <PhraseEditor initialFocusId={newId} />
       </PopoverContent>
     </Popover>
   );

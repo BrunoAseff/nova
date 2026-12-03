@@ -11,11 +11,11 @@ const space = (id: string): Space => {
 describe("coluna do celular", () => {
   it("põe o principal (o maior) primeiro e o resto na ordem de leitura", () => {
     const focus = space("focus");
-    // Focus: pomodoro grande no centro, lembretes no canto de cima à esquerda.
-    expect(derivedOrder(focus)).toEqual(["pomodoro", "reminders"]);
+    // Focus: pomodoro grande no centro, as frases no canto de cima à esquerda.
+    expect(derivedOrder(focus)).toEqual(["pomodoro", "quote"]);
     const home = space("home");
-    home.widgets.reminders.visible = true;
-    expect(derivedOrder(home)).toEqual(["clock", "reminders", "quote"]);
+    home.widgets.breathing.visible = true;
+    expect(derivedOrder(home)).toEqual(["clock", "breathing", "quote"]);
   });
 
   it("no empate de tamanho, o mais perto do centro é o principal", () => {

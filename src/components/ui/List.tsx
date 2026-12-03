@@ -44,12 +44,12 @@ export function Row({
           : undefined
       }
       className={cn(
-        "flex min-h-12 items-center justify-between gap-4 py-2",
+        "list-row flex min-h-12 items-center justify-between gap-4 py-2",
         control && "cursor-pointer select-none",
       )}
     >
       <div className="flex min-w-0 flex-col">
-        <span className="text-[0.9375rem] text-ink">{label}</span>
+        <span className="list-row-label text-[0.9375rem] text-ink">{label}</span>
         {hint && <span className="text-[0.8125rem] text-ink-3">{hint}</span>}
       </div>
       {children}

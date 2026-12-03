@@ -4,7 +4,6 @@ export const widgetIds = [
   "pomodoro",
   "quote",
   "breathing",
-  "reminders",
   "ambient-sound",
   "background",
   "appearance",
@@ -13,7 +12,7 @@ export const widgetIds = [
 export type WidgetId = (typeof widgetIds)[number];
 
 /** Widgets que aparecem no palco e podem ser arranjados. */
-export const placedWidgets = ["clock", "pomodoro", "breathing", "quote", "reminders"] as const;
+export const placedWidgets = ["clock", "pomodoro", "breathing", "quote"] as const;
 export type PlacedWidget = (typeof placedWidgets)[number];
 
 export const PLACED_WIDGET_LABEL: Record<PlacedWidget, string> = {
@@ -21,8 +20,14 @@ export const PLACED_WIDGET_LABEL: Record<PlacedWidget, string> = {
   pomodoro: "Pomodoro",
   breathing: "Breathing",
   quote: "Quote",
-  reminders: "Reminders",
 };
+
+/**
+ * O que a citação mostra: a do dia, as frases da própria pessoa (os antigos "lembretes")
+ * ou as duas, alternando.
+ */
+export const quoteSources = ["quotes", "mine", "both"] as const;
+export type QuoteSource = (typeof quoteSources)[number];
 
 export const widgetSizes = ["s", "m", "l"] as const;
 export type WidgetSize = (typeof widgetSizes)[number];

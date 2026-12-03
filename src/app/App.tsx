@@ -1,12 +1,14 @@
 import { lazy, Suspense, useEffect } from "react";
 import { getAtmosphere, loadAtmosphereFonts } from "@/content/atmospheres";
 import { usePomodoroScheduler } from "@/features/pomodoro/hooks";
+import { useImmersiveExit, useScreenWakeLock } from "@/lib/immersive";
 import { setMotionCharacter } from "@/lib/motion";
 import { applyTheme } from "@/lib/theme";
 import { useAttentionStore } from "@/stores/attention";
 import { usePreferencesStore } from "@/stores/preferences";
 import { ArrangeBar } from "./ArrangeBar";
 import { Dock } from "./Dock";
+import { ImmersiveHint } from "./ImmersiveHint";
 import { Scene } from "./Scene";
 import { Stage } from "./Stage";
 import { useAttention } from "./useAttention";
@@ -41,6 +43,8 @@ export function App() {
   usePomodoroScheduler();
   useAttention();
   useShortcuts();
+  useImmersiveExit();
+  useScreenWakeLock();
 
   useEffect(() => applyTheme(theme), [theme]);
 
@@ -65,6 +69,7 @@ export function App() {
       <Stage />
       <ArrangeBar />
       <Dock />
+      <ImmersiveHint />
       <Suspense fallback={null}>
         <SettingsPanel />
       </Suspense>

@@ -36,3 +36,10 @@ void Promise.race([fonts, new Promise((resolve) => setTimeout(resolve, 500))]).t
     </StrictMode>,
   ),
 );
+
+// Instalável e offline (PWA). Só no build: no dev o cache atrapalharia o HMR.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}

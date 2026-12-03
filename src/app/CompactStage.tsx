@@ -11,7 +11,6 @@ import { Breathing } from "@/features/breathing/Breathing";
 import { Clock } from "@/features/clock/Clock";
 import { Pomodoro } from "@/features/pomodoro/Pomodoro";
 import { Quote } from "@/features/quote/Quote";
-import { Reminders } from "@/features/reminders/Reminders";
 import { duration, ease } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { SIZE_STEP } from "@/lib/widgetSize";
@@ -167,7 +166,5 @@ function render(space: Space, id: PlacedWidget): ReactNode {
       return <Breathing technique={widgets.breathing.technique} />;
     case "quote":
       return <Quote align="center" />;
-    case "reminders":
-      return <Reminders align="center" />;
   }
 }

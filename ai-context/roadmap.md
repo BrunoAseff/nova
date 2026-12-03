@@ -77,10 +77,13 @@ A proposta era clean, calma e tranquila. Na prática, a UI usa pretos muito escu
 - ~~Lint, format e CI~~ **feito**: Biome sem nenhum aviso (a regra `noDescendingSpecificity` foi desligada só no CSS, onde as sobreposições de atmosfera e tema são de propósito e mexem em propriedades diferentes). O CI (`.github/workflows/ci.yml`) roda lint, typecheck, testes e build em push para `main`/`v2` e em PR; `pnpm check` roda o mesmo localmente.
 - ~~README e prints novos~~ **feito**: README de apresentação (o que é, por que, cada recurso, as três atmosferas, atalhos, créditos) com prints reais em `docs/readme/`; o setup ficou no fim.
 
-## 9. Revisão das features · `pendente`
+## 9. Revisão das features · `feito`
 
-Uma conversa, não uma implementação: o item 3 é só design, e as features atuais ficam como estão até aqui.
+Filtro combinado: só entra o que funciona sem a pessoa precisar mexer e não pede conta nem servidor. O Nova é um *lugar*, não uma ferramenta de produtividade.
 
-- Repensar o quanto as features atuais são úteis, uma por uma.
-- **Lembretes:** valem a pena? Se sim, desse jeito? Qual o valor dos tipos ("Mindset", "Challenge" etc.) para quem usa?
-- Levantar outras features que façam sentido para um app de foco calmo.
+- ~~Esconder a interface~~ **feito**: modo imersivo (botão no dock e tecla `F`). Mexer o mouse não traz os controles; só clique, toque ou `Esc` (o clique que acorda não aperta nada embaixo). Entra em tela cheia onde o navegador deixa (no iPhone, só esconde) e mostra uma vez como sair. A tela não apaga no modo imersivo nem com o pomodoro correndo (Screen Wake Lock). `lib/immersive.ts`.
+- ~~Lembretes~~ **feito**: viraram "frases suas" dentro da citação. A citação ganhou `source`: `quotes` (a do dia), `mine` (as frases) ou `both` (alternando). Migração v3 → v4 do `nova:spaces`: quem mostrava os lembretes vê a citação com as frases no mesmo lugar e tamanho; quem mostrava os dois vê `both`. As frases continuam em `nova:reminders` e com os tipos (viram a legenda).
+- ~~Notificação~~ **feito**: aviso do sistema no fim de cada fase, só com o Nova fora de vista. Desligado por padrão; ligar no painel (Pomodoro → Notification) pede a permissão. `lib/notify.ts`.
+- ~~PWA~~ **feito**: `manifest.webmanifest`, ícones 192/512/maskable e `public/sw.js` escrito à mão (sem dependência): navegação rede-primeiro com o `/` de reserva, `/assets/*` cache-primeiro guardado ao usar, sons com Range passam direto. Abre offline depois da primeira visita. Só registra no build.
+- Descartados: timer para desligar o som; lista de tarefas, estatísticas, sequência de dias, contas/sincronização, Spotify, clima.
+- Ideia aceita para depois: misturar sons (dois ou três ambientes, cada um com seu volume).

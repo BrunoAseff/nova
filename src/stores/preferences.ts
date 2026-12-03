@@ -13,6 +13,8 @@ const schema = z.object({
   atmosphere: z.catch(z.enum(atmosphereIds), DEFAULT_ATMOSPHERE),
   reduceTransparency: z.catch(z.boolean(), false),
   pinnedWidget: z.catch(z.enum(widgetIds), DEFAULT_PINNED),
+  /** Notificação do sistema quando uma fase do pomodoro acaba (com a aba em segundo plano). */
+  notifyPhaseEnd: z.catch(z.boolean(), false),
 });
 
 type Persisted = z.infer<typeof schema>;
@@ -22,6 +24,7 @@ interface PreferencesState extends Persisted {
   setAtmosphere: (atmosphere: AtmosphereId) => void;
   setReduceTransparency: (value: boolean) => void;
   setPinnedWidget: (widget: WidgetId) => void;
+  setNotifyPhaseEnd: (value: boolean) => void;
 }
 
 export const usePreferencesStore = create<PreferencesState>()(
@@ -31,20 +34,23 @@ export const usePreferencesStore = create<PreferencesState>()(
       pinnedWidget: DEFAULT_PINNED,
       atmosphere: DEFAULT_ATMOSPHERE,
       reduceTransparency: false,
+      notifyPhaseEnd: false,
       setTheme: (theme) => set({ theme }),
       setAtmosphere: (atmosphere) => set({ atmosphere }),
       setReduceTransparency: (reduceTransparency) => set({ reduceTransparency }),
       setPinnedWidget: (pinnedWidget) => set({ pinnedWidget }),
+      setNotifyPhaseEnd: (notifyPhaseEnd) => set({ notifyPhaseEnd }),
     }),
     persistOptions({
       name: "preferences",
       version: 1,
       schema,
-      partialize: ({ theme, pinnedWidget, atmosphere, reduceTransparency }) => ({
+      partialize: ({ theme, pinnedWidget, atmosphere, reduceTransparency, notifyPhaseEnd }) => ({
         theme,
         pinnedWidget,
         atmosphere,
         reduceTransparency,
+        notifyPhaseEnd,
       }),
     }),
   ),

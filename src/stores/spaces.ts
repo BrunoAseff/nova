@@ -15,6 +15,7 @@ import {
   type Place,
   type PlacedWidget,
   placedWidgets,
+  quoteSources,
   type WidgetSize,
   widgetSizes,
 } from "@/content/widgets";
@@ -67,6 +68,7 @@ const quoteSchema = z.object({
   visible: z.catch(z.boolean(), false),
   place: place(0, 1),
   size: size("m"),
+  source: z.catch(z.enum(quoteSources), "quotes"),
 });
 
 const breathingSchema = z.object({
@@ -76,18 +78,11 @@ const breathingSchema = z.object({
   technique: z.catch(z.enum(breathingTechniqueIds), "box"),
 });
 
-const remindersSchema = z.object({
-  visible: z.catch(z.boolean(), false),
-  place: place(0, 0),
-  size: size("m"),
-});
-
 const widgetsSchema = z.object({
   clock: z.catch(clockSchema, defaultsOf(clockSchema)),
   pomodoro: z.catch(pomodoroSchema, defaultsOf(pomodoroSchema)),
   quote: z.catch(quoteSchema, defaultsOf(quoteSchema)),
   breathing: z.catch(breathingSchema, defaultsOf(breathingSchema)),
-  reminders: z.catch(remindersSchema, defaultsOf(remindersSchema)),
 });
 
 /**
@@ -147,23 +142,21 @@ function createSpace(fields: Pick<Space, "name" | "icon"> & Partial<Space>): Spa
 export function createDefaultSpaces(): Space[] {
   const home = defaultWidgets();
   home.clock = { ...home.clock, visible: true, place: { x: 0.5, y: 0.5 }, size: "l" };
-  home.quote = { visible: true, place: { x: 0, y: 1 }, size: "m" };
-  home.reminders = { visible: false, place: { x: 0, y: 0 }, size: "m" };
+  home.quote = { visible: true, place: { x: 0, y: 1 }, size: "m", source: "quotes" };
   home.pomodoro = { ...home.pomodoro, place: { x: 1, y: 1 }, size: "s" };
   home.breathing = { ...home.breathing, place: { x: 1, y: 0 }, size: "s" };
 
   const focus = defaultWidgets();
   focus.pomodoro = { ...focus.pomodoro, visible: true, place: { x: 0.5, y: 0.5 }, size: "l" };
   focus.clock = { ...focus.clock, visible: false, place: { x: 1, y: 0 }, size: "s" };
-  focus.reminders = { visible: true, place: { x: 0, y: 0 }, size: "m" };
-  focus.quote = { visible: false, place: { x: 0, y: 1 }, size: "s" };
+  // No foco, as frases da própria pessoa, no alto: algo para ter em mente.
+  focus.quote = { visible: true, place: { x: 0, y: 0 }, size: "m", source: "mine" };
   focus.breathing = { ...focus.breathing, place: { x: 1, y: 1 }, size: "s" };
 
   const relax = defaultWidgets();
   relax.breathing = { ...relax.breathing, visible: true, place: { x: 0.5, y: 0.5 }, size: "l" };
   relax.clock = { ...relax.clock, visible: false, place: { x: 0, y: 1 }, size: "s" };
-  relax.quote = { visible: true, place: { x: 1, y: 0 }, size: "m" };
-  relax.reminders = { visible: false, place: { x: 0, y: 0 }, size: "m" };
+  relax.quote = { visible: true, place: { x: 1, y: 0 }, size: "m", source: "quotes" };
   relax.pomodoro = { ...relax.pomodoro, place: { x: 1, y: 1 }, size: "s" };
 
   return [
@@ -194,14 +187,21 @@ export function createDefaultSpaces(): Space[] {
 
 /* --------------------------------------------------------------- migração */
 
-/**
- * v1 → v2: os widgets tinham `position` (quatro cantos e o centro); agora têm `place`
- * (um ponto da grade) e `size`. Converte as posições salvas; o resto o schema completa.
- */
+/** Converte o formato salvo por versões anteriores; o resto o schema completa. */
 function migrateSpaces(persisted: unknown, version: number): unknown {
-  if (version >= 2 || !persisted || typeof persisted !== "object") return persisted;
+  if (!persisted || typeof persisted !== "object") return persisted;
   const spaces = (persisted as { spaces?: unknown }).spaces;
   if (!Array.isArray(spaces)) return persisted;
+  if (version < 2) migratePositions(spaces);
+  if (version < 4) mergeReminders(spaces);
+  return persisted;
+}
+
+/**
+ * v1 → v2: os widgets tinham `position` (quatro cantos e o centro); agora têm `place`
+ * (um ponto da grade) e `size`.
+ */
+function migratePositions(spaces: unknown[]) {
   for (const space of spaces) {
     const widgets = (space as { widgets?: Record<string, Record<string, unknown>> }).widgets;
     if (!widgets) continue;
@@ -212,7 +212,45 @@ function migrateSpaces(persisted: unknown, version: number): unknown {
       delete widget.position;
     }
   }
-  return persisted;
+}
+
+type Loose = Record<string, unknown>;
+
+/**
+ * v3 → v4: o widget "Reminders" virou parte da citação. Quem mostrava os lembretes passa
+ * a ver a citação com as próprias frases ("mine"), no lugar e tamanho onde eles estavam;
+ * quem mostrava os dois vê os dois alternando ("both"). As frases em si não mudam de
+ * lugar (`nova:reminders`).
+ */
+function mergeReminders(spaces: unknown[]) {
+  for (const space of spaces as Loose[]) {
+    const widgets = space.widgets as Record<string, Loose> | undefined;
+    const reminders = widgets?.reminders;
+    if (widgets && reminders) {
+      widgets.quote ??= {};
+      const quote = widgets.quote;
+      if (reminders.visible === true) {
+        if (quote.visible === true) quote.source = "both";
+        else
+          Object.assign(quote, {
+            visible: true,
+            source: "mine",
+            place: reminders.place,
+            size: reminders.size,
+          });
+      }
+      delete widgets.reminders;
+    }
+    const compact = space.compact as { order?: unknown; sizes?: Loose } | undefined;
+    if (compact && Array.isArray(compact.order)) {
+      const order = compact.order.map((w) => (w === "reminders" ? "quote" : w));
+      compact.order = order.filter((w, i) => order.indexOf(w) === i);
+    }
+    if (compact?.sizes && "reminders" in compact.sizes) {
+      compact.sizes.quote ??= compact.sizes.reminders;
+      delete compact.sizes.reminders;
+    }
+  }
 }
 
 /* ------------------------------------------------------------------- store */
@@ -329,7 +367,8 @@ export const useSpacesStore = create<SpacesState>()(
     persistOptions({
       name: "spaces",
       // v3: `compact` (layout do celular). Só campos novos com padrão: nada a converter.
-      version: 3,
+      // v4: "Reminders" entrou na citação (`quote.source`).
+      version: 4,
       migrate: migrateSpaces,
       schema,
       partialize: ({ spaces, activeSpaceId }) => ({ spaces, activeSpaceId }),

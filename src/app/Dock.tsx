@@ -1,4 +1,13 @@
-import { ChevronUp, LayoutGrid, Moon, Pause, Play, SlidersHorizontal, Sun } from "lucide-react";
+import {
+  ChevronUp,
+  LayoutGrid,
+  Maximize,
+  Moon,
+  Pause,
+  Play,
+  SlidersHorizontal,
+  Sun,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { Tooltip } from "@/components/arc/tooltip/tooltip";
@@ -7,6 +16,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { Tabs } from "@/components/ui/Tabs";
 import { SOUND_ICON, SPACE_ICON } from "@/content/icons";
 import { ambientSounds } from "@/content/sounds";
+import { enterImmersive } from "@/lib/immersive";
 import { calm, duration, ease } from "@/lib/motion";
 import { useLayoutMode } from "@/lib/useLayoutMode";
 import { cn } from "@/lib/utils";
@@ -108,6 +118,16 @@ function FullControls() {
           onClick={() => setArranging(true)}
         >
           <LayoutGrid />
+        </Button>
+      </Tooltip>
+      <Tooltip content="Hide controls  ·  F">
+        <Button
+          variant="ghost"
+          icon
+          aria-label="Hide controls and go full screen"
+          onClick={enterImmersive}
+        >
+          <Maximize />
         </Button>
       </Tooltip>
       <Tooltip content="Settings  ·  ,">

@@ -532,3 +532,34 @@
 .on-scene[data-tone="light"] .clock-moon .moon-rim {
   opacity: 0.6;
 }
+
+/* Painel, "Shown in this space": cada widget é um bloco, com as opções dele dentro,
+   separadas por fios. A hierarquia vem do agrupamento, não de recuo. Um nível só de
+   bloco: as opções nunca ganham caixa própria. Fora de @layer: precisa vencer o
+   `divide-y` do Tailwind (camada utilities). */
+.panel .divide-y:has(> .widget-group) {
+  gap: 0.625rem;
+}
+.panel .divide-y:has(> .widget-group) > * {
+  border-top-width: 0;
+}
+.widget-group {
+  padding: 0 0.875rem;
+  border-radius: 0.875rem;
+  background: var(--fill-hover);
+}
+.widget-group .nested .list-row {
+  min-height: 2.75rem;
+  border-top: 1px solid var(--hairline);
+}
+.widget-group .nested .list-row-label {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.widget-group .nested-wrap {
+  padding-bottom: 0.375rem;
+}
+/* Abas e escolhas (não linhas) no fim do bloco: a mesma folga das laterais. */
+.widget-group .nested > :last-child:not(.list-row) {
+  margin-bottom: 0.5rem;
+}
