@@ -10,7 +10,8 @@ import { useAmbientStore } from "@/stores/ambient";
  * - Trocar de som também cruza, em vez de cortar seco.
  * - O volume passa por Web Audio (`GainNode`): muda sem estalo e funciona no iOS, onde o
  *   `volume` do elemento é só leitura.
- * - O som salvo já começa a baixar quando o app abre, para o play responder na hora.
+ * - O som salvo já começa a baixar alguns segundos depois de o app abrir (fora de conexão
+ *   lenta ou com economia de dados), para o play responder na hora.
  */
 
 /** Cruzamento no fim do loop (s). */
@@ -189,7 +190,13 @@ export function startAmbientEngine() {
     const src = getSoundSrc(ambientSounds, useAmbientStore.getState().soundId);
     if (src) load(current, src);
   };
-  window.setTimeout(preload, 1500);
+  // Depois que a tela assentou (não disputa banda com o fundo e o código), e não em
+  // conexão lenta ou com economia de dados: lá o som só baixa quando a pessoa der play.
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+  ).connection;
+  const constrained = connection?.saveData || /2g|3g/.test(connection?.effectiveType ?? "");
+  if (!constrained) window.setTimeout(preload, 4000);
 
   useAmbientStore.subscribe((state, prev) => {
     if (state.volume !== prev.volume && state.isPlaying) rampMaster(level(state.volume), 0.08);

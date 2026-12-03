@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { getAtmosphere, loadAtmosphereFonts } from "@/content/atmospheres";
 import { usePomodoroScheduler } from "@/features/pomodoro/hooks";
 import { setMotionCharacter } from "@/lib/motion";
@@ -8,10 +8,15 @@ import { usePreferencesStore } from "@/stores/preferences";
 import { ArrangeBar } from "./ArrangeBar";
 import { Dock } from "./Dock";
 import { Scene } from "./Scene";
-import { SettingsPanel } from "./SettingsPanel";
 import { Stage } from "./Stage";
 import { useAttention } from "./useAttention";
 import { useShortcuts } from "./useShortcuts";
+
+// O painel (e os seletores de fundo e atmosfera) só é preciso quando a pessoa abre: sai
+// do pacote principal e chega logo depois da primeira pintura, antes de alguém clicar.
+const SettingsPanel = lazy(() =>
+  import("./SettingsPanel").then((m) => ({ default: m.SettingsPanel })),
+);
 
 /**
  * Camadas (fundamentos de design, seção 5):
@@ -56,7 +61,9 @@ export function App() {
       <Stage />
       <ArrangeBar />
       <Dock />
-      <SettingsPanel />
+      <Suspense fallback={null}>
+        <SettingsPanel />
+      </Suspense>
     </main>
   );
 }

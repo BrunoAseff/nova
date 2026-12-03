@@ -53,12 +53,14 @@ A proposta era clean, calma e tranquila. Na prática, a UI usa pretos muito escu
 - ~~Qualidade dos sons~~ **feito**: catálogo novo escolhido de ouvido (Mixkit e Pixabay, licenças sem crédito, e um brown noise gerado por nós). 12 ambientes: Rain, Tropical Rain, Ocean Waves, Beach, River, Forest, Fireplace, Café, Underwater, Wind & Snow, Space, Brown Noise. 8 alarmes: Soft Bell, Achievement, Chimes, Bike Bell, Sleigh Bells, Gong, Harp, Rooster. Cada ambiente foi cortado onde o volume do fim bate com o do começo (emenda ≤ 2 dB); origem e corte em `media/sounds/sources.json`.
 - ~~Alarme do pomodoro~~ **feito**: no painel, dentro do Pomodoro, liga e desliga o alarme, escolhe o som (com prévia ao clicar) e quantas vezes toca (1, 2 ou 3).
 
-## 6. Performance · `pendente`
+## 6. Performance · `feito`
 
 - ~~Carregamento dos backgrounds~~ **feito**: AVIF em 1280/1920/2560 com WebP de reserva via `srcset`, prévia de ~24 px por foto, pré-carga dos fundos dos outros espaços depois que a cena assenta. Gerado por `pnpm backgrounds` a partir de `media/backgrounds/`.
-- Reduzir o `public/` de 20MB (vídeo da landing, wavs, etc.).
-- Tamanho do bundle: há 4 libs de ícones (lucide, phosphor-react, @phosphor-icons, tabler/react-icons) mais ~25 ícones próprios, e `framer-motion` e `motion` instalados ao mesmo tempo.
-- Revisar re-renders (o contexto gigante atual re-renderiza tudo).
+- ~~`public/` de 20MB~~ **resolvido na v2**: hoje tem ~12KB (só ícones do app); fotos e sons são assets do Vite com hash.
+- ~~Bundle~~ **feito**: uma lib de ícones só (lucide) e só `motion`. O painel de ajustes virou chunk separado (`lazy`), carregado quando abre. JS inicial ~236KB gz, dominado por react-dom, motion e zod.
+- ~~Re-renders~~ **conferido**: com o Pomodoro rodando, só ele re-renderiza (1×/s); relógio, citação, dock e cena ficam parados.
+- **Som**: a pré-carga do som salvo espera 4 s (não disputa banda com fundo e código) e é pulada em conexão lenta ou com economia de dados.
+- Lighthouse (build de produção): mobile 91 (FCP 2,5 s, LCP 3,0 s, TBT ~0, CLS 0,004, 624KiB na carga), desktop 100 (FCP 0,5 s, LCP 0,7 s, 964KiB). O FCP mobile é limitado pelo JS inicial na rede 4G simulada.
 
 ## 7. Logo nova · `pendente`
 
