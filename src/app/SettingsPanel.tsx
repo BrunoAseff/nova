@@ -72,27 +72,19 @@ function PhraseList() {
     window.setTimeout(() => usePhraseEditRequest.getState().ask(id), 400);
   };
 
-  if (phrases.length === 0) {
-    return (
-      <div className="pt-2 pb-1">
-        <Button variant="ghost" size="sm" className="-ml-2" onClick={() => edit(null)}>
-          <Plus aria-hidden="true" />
-          Add a phrase
-        </Button>
-      </div>
-    );
-  }
+  // Frases e "Add a phrase" são itens da mesma largura das abas de cima, com as bordas
+  // alinhadas a elas (o fundo do hover também); o texto tem o recuo de dentro das abas.
+  const item =
+    "group/phrase flex min-h-10 w-full items-center gap-2 rounded-ui-field px-3 text-left text-[0.875rem] transition-colors hover:bg-[var(--fill-hover)]";
 
-  // Cada frase é um item que se toca inteiro (o lápis vem colado ao texto, não na outra
-  // ponta), com o hover do próprio item; sem fio separando das abas.
   return (
-    <div className="-mx-2 flex flex-col pt-2 pb-1">
+    <div className="flex flex-col pt-2 pb-1">
       {phrases.map((phrase) => (
         <button
           key={phrase.id}
           type="button"
           onClick={() => edit(phrase.id)}
-          className="group/phrase flex min-h-10 w-full items-center gap-2 rounded-ui-field px-2 text-left text-[0.875rem] text-ink-2 transition-colors hover:bg-[var(--fill-hover)] hover:text-ink"
+          className={cn(item, "text-ink-2 hover:text-ink")}
         >
           <span className="min-w-0 truncate">{phrase.text}</span>
           <Pencil
@@ -101,6 +93,12 @@ function PhraseList() {
           />
         </button>
       ))}
+      {phrases.length === 0 && (
+        <button type="button" onClick={() => edit(null)} className={cn(item, "text-ink")}>
+          <Plus aria-hidden="true" className="size-4 shrink-0 text-ink-2" />
+          Add a phrase
+        </button>
+      )}
     </div>
   );
 }
