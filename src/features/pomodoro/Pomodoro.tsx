@@ -135,7 +135,7 @@ export function Pomodoro() {
         variant="primary"
         size="lg"
         onClick={primary.action}
-        className={form === "session" ? "min-w-[7.5rem] flex-1" : "min-w-[9.5rem]"}
+        className={form === "session" ? "min-w-0 flex-1" : "min-w-[min(9.5rem,100%)] shrink"}
       >
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
@@ -216,7 +216,7 @@ export function Pomodoro() {
             style={SESSION_TITLE}
             className="pomodoro-ink pomodoro-title -mx-2 mt-2 h-[1.9em] w-[calc(100%+1rem)] truncate rounded-ui-field bg-transparent px-2 font-semibold tracking-[-0.01em] outline-none placeholder:font-medium hover:bg-[var(--fill-hover)] focus-visible:bg-[var(--fill-hover)] focus-visible:shadow-none"
           />
-          {/* O disco à esquerda; à direita, a leitura e os controles, na mesma altura dele. */}
+          {/* O disco à esquerda; à direita, a leitura, na mesma altura dele. */}
           <div className="mt-5 flex items-center gap-[clamp(1rem,7%,2rem)]">
             <Dial
               remaining={idle ? 1 : shown / total}
@@ -233,10 +233,12 @@ export function Pomodoro() {
               <span className="pomodoro-ink pomodoro-caption session-aux mt-2 text-sm">
                 {idle ? `${minutes}-minute session` : `left of ${minutes} min`}
               </span>
-              <div className="mt-5 flex h-12 w-full items-center gap-2" data-keep-awake>
-                {buttons}
-              </div>
             </div>
+          </div>
+          {/* Os controles ocupam a largura toda, embaixo: ao lado do disco não cabiam no
+              tamanho pequeno nem com rótulos longos ("Start short break"). */}
+          <div className="mt-6 flex h-12 w-full items-center gap-2" data-keep-awake>
+            {buttons}
           </div>
         </div>
       ) : form === "moon" ? (

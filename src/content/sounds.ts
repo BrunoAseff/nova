@@ -25,10 +25,10 @@ export const ambientSounds = [
 
 export const alarmSounds = [
   { id: "soft-bell", name: "Soft Bell" },
-  { id: "achievement", name: "Achievement" },
+  { id: "achievement", name: "Trophy" },
   { id: "chimes", name: "Chimes" },
   { id: "bike-bell", name: "Bike Bell" },
-  { id: "sleigh-bells", name: "Sleigh Bells" },
+  { id: "sleigh-bells", name: "Sleigh" },
   { id: "gong", name: "Gong" },
   { id: "harp", name: "Harp" },
   { id: "rooster", name: "Rooster" },
