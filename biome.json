@@ -48,5 +48,17 @@
   },
   "tailwind": {
     "stylesheet": "src/styles/globals.css"
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.css"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
+          }
+        }
+      }
+    }
+  ]
 }

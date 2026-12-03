@@ -4,7 +4,7 @@ import { createJSONStorage, type PersistOptions } from "zustand/middleware";
 
 const PREFIX = "nova:";
 
-export function storageKey(name: string) {
+function storageKey(name: string) {
   return `${PREFIX}${name}`;
 }
 

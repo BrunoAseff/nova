@@ -70,11 +70,11 @@ A proposta era clean, calma e tranquila. Na prática, a UI usa pretos muito escu
 - ~~Ícone e compartilhamento~~ **feito**, com o Haze (a atmosfera padrão): `public/apple-touch-icon.png` (180 px, Lente sobre lavanda clara) e `public/og.jpg` (1200×630, o app de verdade no Home com a logo), mais as tags Open Graph/Twitter no `index.html` apontando para `https://novaspaces.io`.
 - **Ícones próprios** (adiados do item 3): só depois da logo, derivados da identidade nova. Até lá fica o Lucide. A primeira tentativa foi rejeitada por ser fechada, simétrica e pesada (ver `03b`, passo 2). O próximo conjunto precisa manter a fluidez do Lucide: formas abertas, gesto e espaço vazio.
 
-## 8. Limpeza e qualidade · `pendente`
+## 8. Limpeza e qualidade · `feito`
 
-- Dependências mortas ou usadas uma única vez (axios, immer, ts-prune…).
-- Restos de debug: `console.log`, `public/test.svg`, migration `test`, origem de Codespaces no `next.config.js`.
-- Lint, format e CI atualizados para a nova stack.
+- ~~Dependências mortas~~ **feito**: o v2 já nasceu sem axios, immer, ts-prune e o resto do v1. Uma varredura com knip achou só `@testing-library/react` sem uso (removida) e exportações que só o próprio arquivo usava (viraram locais). O código do Arc (`src/components/arc/`) fica como veio.
+- ~~Restos de debug~~ **feito**: o `public/test.svg`, a migration e o `next.config.js` eram do v1 e não existem no v2. Sem `console.log` no app (só nos scripts de build, de propósito).
+- ~~Lint, format e CI~~ **feito**: Biome sem nenhum aviso (a regra `noDescendingSpecificity` foi desligada só no CSS, onde as sobreposições de atmosfera e tema são de propósito e mexem em propriedades diferentes). O CI (`.github/workflows/ci.yml`) roda lint, typecheck, testes e build em push para `main`/`v2` e em PR; `pnpm check` roda o mesmo localmente.
 - ~~README e prints novos~~ **feito**: README de apresentação (o que é, por que, cada recurso, as três atmosferas, atalhos, créditos) com prints reais em `docs/readme/`; o setup ficou no fim.
 
 ## 9. Revisão das features · `pendente`

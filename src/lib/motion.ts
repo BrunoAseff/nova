@@ -45,7 +45,7 @@ export const duration = {
 /** Mola sem quique, para indicadores que deslizam (aba ativa, toggle). */
 export const glide: Transition = { type: "spring", stiffness: 420, damping: 40, mass: 0.9 };
 
-export const enter: Transition = {
+const enter: Transition = {
   get duration() {
     return duration.base;
   },

@@ -78,13 +78,13 @@ The same space can feel completely different. An atmosphere changes the typograp
 
 ## Keyboard shortcuts
 
-| Key       | Action                                  |
-| --------- | --------------------------------------- |
+| Key       | Action                                   |
+| --------- | ---------------------------------------- |
 | `Space`   | Start, pause or resume the focus session |
-| `M`       | Play or pause the ambient sound         |
-| `1` – `8` | Jump to a space                         |
-| `E`       | Arrange the widgets (`Esc` to finish)   |
-| `,`       | Open settings                           |
+| `M`       | Play or pause the ambient sound          |
+| `1` – `8` | Jump to a space                          |
+| `E`       | Arrange the widgets (`Esc` to finish)    |
+| `,`       | Open settings                            |
 
 ## Credits
 
@@ -111,7 +111,7 @@ pnpm dev
 | `pnpm build`                | Typecheck and production build into `dist/`. |
 | `pnpm lint` / `pnpm format` | Biome check / fix.                           |
 | `pnpm test`                 | Vitest in watch mode.                        |
-| `pnpm ci`                   | Everything CI runs.                          |
+| `pnpm check`                | Everything CI runs.                          |
 | `pnpm deploy`               | Build and deploy with Wrangler.              |
 
 > v2 is a frontend-only rewrite. The original Next.js + Prisma version lives on the `v1-legacy` tag.

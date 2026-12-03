@@ -42,7 +42,6 @@
     "@biomejs/biome": "^2.6.9",
     "@rolldown/plugin-babel": "^0.3.1",
     "@tailwindcss/vite": "^4.3.5",
-    "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.10",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

@@ -9,10 +9,10 @@ import type { Place } from "@/content/widgets";
  * vertical). Assim o texto se alinha ao lado em que está e o widget nunca sai da tela
  * quando a janela muda de tamanho.
  */
-export const COLS = 12;
-export const ROWS = 8;
+const COLS = 12;
+const ROWS = 8;
 /** Espaço mínimo entre dois widgets, em px. */
-export const GAP = 16;
+const GAP = 16;
 
 export type Anchor = 0 | 0.5 | 1;
 
@@ -79,7 +79,7 @@ export function placeFromRect(rect: Rect, area: Size): Place {
   });
 }
 
-export function fits(rect: Rect, area: Size): boolean {
+function fits(rect: Rect, area: Size): boolean {
   const tolerance = 1;
   return (
     rect.left >= -tolerance &&

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useAttentionStore } from "@/stores/attention";
 
 /** Tempo parado até os controles sumirem (P1: periferia primeiro). */
-export const REST_AFTER_MS = 3500;
+const REST_AFTER_MS = 3500;
 
 /**
  * Liga o estado de atenção aos sinais reais de uso. Fica "active" com mouse, teclado,

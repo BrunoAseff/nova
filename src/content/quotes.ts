@@ -1,5 +1,5 @@
 /** Citações em domínio público. Uma por dia; a curadoria definitiva vem depois. */
-export const quotes = [
+const quotes = [
   { text: "Nature does not hurry, yet everything is accomplished.", author: "Lao Tzu" },
   { text: "Adopt the pace of nature: her secret is patience.", author: "Ralph Waldo Emerson" },
   { text: "Rest is not idleness.", author: "John Lubbock" },
